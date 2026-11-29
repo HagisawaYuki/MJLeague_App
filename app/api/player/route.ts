@@ -1,77 +1,100 @@
 "use server"
-import { NextRequest, NextResponse } from "next/server"
-import prisma from "../../../lib/prisma"
-import { z } from 'zod';
+import { NextRequest, NextResponse } from "next/server";
+import prisma from "../../../lib/prisma";
+import { getCurrentUserId } from "../../../lib/auth-helpers";
+import { parseJsonBody } from "../../../lib/request";
 
-
-// バリデーションスキーマの定義
-const playerSchema = z.object({
-    name: z.string().trim().min(1, '名前は必須です'),
-    userId: z.string().cuid('無効なユーザーIDです')
-});
-
-const playerUpdateSchema = z.object({
-    id: z.number().int().positive('無効なプレイヤーIDです'),
-    name: z.string().trim().min(1, '名前は必須です')
-});
-
-
-
-//１playerを探索
 export async function GET(request: NextRequest) {
-    const id = Number(request.nextUrl.searchParams.get("id"));
-    const player = await prisma.player.findUnique({
-        where: { id },
-        include: {
-            scores: true,
-        },
-    });
-    return NextResponse.json(player);
-};
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ message: "認証が必要です" }, { status: 401 });
+  }
 
-//Playerを新規作成
-export async function POST(req: NextRequest) {
-    let body: unknown;
-    try {
-        body = await req.json();
-    } catch {
-        return NextResponse.json({ errors: [{ message: 'リクエストボディが不正です' }] }, { status: 400 });
-    }
+  const id = Number(request.nextUrl.searchParams.get("id"));
+  if (!Number.isInteger(id)) {
+    return NextResponse.json({ message: "不正なプレイヤーIDです" }, { status: 400 });
+  }
 
-    const validationResult = playerSchema.safeParse(body);
-    if (!validationResult.success) {
-        return NextResponse.json({ errors: validationResult.error.issues }, { status: 400 });
-    }
+  const existingPlayer = await prisma.player.findUnique({ where: { id } });
+  if (!existingPlayer || existingPlayer.userId !== userId) {
+    return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
+  }
 
-    const { name, userId } = validationResult.data;
-    const player = await prisma.player.create({
-        data: {
-            name,
-            userId
-        }
-    });
-    return NextResponse.json(player);
+  const player = await prisma.player.findUnique({
+    where: { id },
+    include: { scores: true },
+  });
+  return NextResponse.json(player);
 }
 
+export async function POST(req: NextRequest) {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ message: "認証が必要です" }, { status: 401 });
+  }
 
-//1Playerを編集
+  const parsed = await parseJsonBody<{ name?: unknown }>(req);
+  if (!parsed.ok) return parsed.response;
+
+  const { name } = parsed.data;
+  if (typeof name !== "string" || !name.trim()) {
+    return NextResponse.json({ message: "名前が必要です" }, { status: 400 });
+  }
+
+  const player = await prisma.player.create({
+    data: { name: name.trim(), userId },
+  });
+  return NextResponse.json(player);
+}
+
 export async function PUT(req: NextRequest) {
-    let body: unknown;
-    try {
-        body = await req.json();
-    } catch {
-        return NextResponse.json({ errors: [{ message: 'リクエストボディが不正です' }] }, { status: 400 });
-    }
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ message: "認証が必要です" }, { status: 401 });
+  }
 
-    const validationResult = playerUpdateSchema.safeParse(body);
-    if (!validationResult.success) {
-        return NextResponse.json({ errors: validationResult.error.issues }, { status: 400 });
-    }
+  const parsed = await parseJsonBody<{ id?: unknown; name?: unknown }>(req);
+  if (!parsed.ok) return parsed.response;
 
-    const { id, name } = validationResult.data;
-    const updatedPlayer = await prisma.player.update({
-        where: { id },
-        data: { name }
-    });
-    return NextResponse.json(updatedPlayer);
+  const { id, name } = parsed.data;
+  if (!Number.isInteger(id) || typeof name !== "string" || !name.trim()) {
+    return NextResponse.json({ message: "不正な入力です" }, { status: 400 });
+  }
+
+  const existingPlayer = await prisma.player.findUnique({ where: { id: id as number } });
+  if (!existingPlayer || existingPlayer.userId !== userId) {
+    return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
+  }
+
+  const updatedPlayer = await prisma.player.update({
+    where: { id: id as number },
+    data: { name: name.trim() },
+  });
+  return NextResponse.json(updatedPlayer);
+}
+
+export async function DELETE(req: NextRequest) {
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ message: "認証が必要です" }, { status: 401 });
+  }
+
+  const parsed = await parseJsonBody<{ id?: unknown }>(req);
+  if (!parsed.ok) return parsed.response;
+
+  const { id } = parsed.data;
+  if (!Number.isInteger(id)) {
+    return NextResponse.json({ message: "不正なプレイヤーIDです" }, { status: 400 });
+  }
+
+  const existingPlayer = await prisma.player.findUnique({ where: { id: id as number } });
+  if (!existingPlayer || existingPlayer.userId !== userId) {
+    return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
+  }
+
+  await prisma.$transaction(async (tx) => {
+    await tx.hanshuangScore.deleteMany({ where: { playerId: id as number } });
+    await tx.player.delete({ where: { id: id as number } });
+  });
+  return NextResponse.json({ success: true });
 }

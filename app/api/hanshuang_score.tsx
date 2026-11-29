@@ -92,7 +92,7 @@ export const editHanshuangScorePlayer = async (playerId: number, hanshuangScore:
 //HanshunagScoreを削除する関数
 export const deleteHanshuangScoreByHanshuangID = async (hanshuangId: number) => {
     console.log("hanshuangID2: ", hanshuangId)
-    await fetch('/api/hanahuang_scores', {
+    await fetch('/api/hanshuang_scores', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ hanshuangId }),
