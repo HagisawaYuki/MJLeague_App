@@ -1,19 +1,28 @@
 "use server"
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../lib/prisma";
+import { getCurrentUserId } from "../../../lib/auth-helpers";
 
-
-//gameIDから全hanshuang情報を検索
 export async function GET(request: NextRequest) {
-  const gameId = Number(request.nextUrl.searchParams.get("gameId"));
-  if(!gameId){
-    return  new Response("Missing userId", { status: 400 });
+  const userId = await getCurrentUserId();
+  if (!userId) {
+    return NextResponse.json({ message: "認証が必要です" }, { status: 401 });
   }
-    const hanshuangs = await prisma.hanshuang.findMany({
-        where: { gameId },
-        include: {    
-            scores: true,
-        },
-    });
-    return NextResponse.json(hanshuangs);
+
+  const gameId = Number(request.nextUrl.searchParams.get("gameId"));
+  if (!Number.isInteger(gameId)) {
+    return NextResponse.json({ message: "不正なゲームIDです" }, { status: 400 });
+  }
+
+  const existingGame = await prisma.game.findUnique({ where: { id: gameId } });
+  if (!existingGame || existingGame.userId !== userId) {
+    return NextResponse.json({ message: "ゲームが見つかりません" }, { status: 404 });
+  }
+
+  const hanshuangs = await prisma.hanshuang.findMany({
+    where: { gameId },
+    include: { scores: true },
+  });
+
+  return NextResponse.json(hanshuangs);
 }

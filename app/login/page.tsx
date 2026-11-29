@@ -20,7 +20,7 @@ export default function Home() {
         });
 
         if (!res?.ok) {
-            alert('ログイン失敗');
+            alert(res?.error ? `ログイン失敗: ${res.error}` : 'ログイン失敗');
           } else {
             router.push('/home');
           }
