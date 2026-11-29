@@ -3,7 +3,16 @@
 
 import prisma from "../../../lib/prisma";
 import { NextRequest, NextResponse } from "next/server";
+import { z } from 'zod';
 
+
+// バリデーションスキーマの定義
+const hanshuangScoreSchema = z.object({
+    playerId: z.string().uuid('無効なプレイヤーIDです'),
+    hanshuangId: z.string().uuid('無効な半荘IDです'),
+    score: z.number().finite().int().nonnegative('スコアは0以上の整数でなければなりません'),
+    chip: z.number().finite().nonnegative('チップは0以上の数値でなければなりません')
+});
 
 //IDからgame情報を検索
 export async function GET(request: NextRequest) {
@@ -17,6 +26,11 @@ export async function GET(request: NextRequest) {
 //1半荘の4人分のHanshuangScore作成
 export async function POST(req: NextRequest) {
     const {playerId, hanshuangId, score, chip} = await req.json();
+    // バリデーションを実行
+    const validationResult = hanshuangScoreSchema.safeParse({ playerId, hanshuangId, score, chip });
+    if (!validationResult.success) {
+        return NextResponse.json({ errors: validationResult.error.errors }, { status: 400 });
+    }
     const hanshuangScore = await prisma.hanshuangScore.create({
         data: {
             playerId,
@@ -24,7 +38,7 @@ export async function POST(req: NextRequest) {
             score,
             chip
         }
-    })
+    });
     return NextResponse.json(hanshuangScore);
 }
 

@@ -1,6 +1,14 @@
 "use server"
 import { NextRequest, NextResponse } from "next/server"
 import prisma from "../../../lib/prisma"
+import { z } from 'zod';
+
+
+// バリデーションスキーマの定義
+const playerSchema = z.object({
+    name: z.string().min(1, '名前は必須です'),
+    userId: z.string().uuid('無効なユーザーIDです')
+});
 
 
 
@@ -22,6 +30,11 @@ export async function POST(req: NextRequest) {
     const { name, userId } = await req.json();
     //名前が入力されていたらplayer情報を新規作成
     if(name && userId){
+        // バリデーションを実行
+        const validationResult = playerSchema.safeParse({ name, userId });
+        if (!validationResult.success) {
+            return NextResponse.json({ errors: validationResult.error.errors }, { status: 400 });
+        }
         const player = await prisma.player.create({
             data: {
                 name: name,
