@@ -15,11 +15,8 @@ export async function GET(request: NextRequest) {
   }
 
   const existingGame = await prisma.game.findUnique({ where: { id: gameId } });
-  if (!existingGame) {
+  if (!existingGame || existingGame.userId !== userId) {
     return NextResponse.json({ message: "ゲームが見つかりません" }, { status: 404 });
-  }
-  if (existingGame.userId !== userId) {
-    return NextResponse.json({ message: "このゲームへの権限がありません" }, { status: 403 });
   }
 
   const hanshuangs = await prisma.hanshuang.findMany({

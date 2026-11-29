@@ -16,12 +16,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ message: "不正なゲームIDです" }, { status: 400 });
   }
 
-  const existingGame = await prisma.game.findUnique({ where: { id } });
+  const existingGame = await prisma.game.findFirst({
+    where: { id, userId },
+  });
   if (!existingGame) {
     return NextResponse.json({ message: "ゲームが見つかりません" }, { status: 404 });
-  }
-  if (existingGame.userId !== userId) {
-    return NextResponse.json({ message: "このゲームへの権限がありません" }, { status: 403 });
   }
 
   const game = await prisma.game.findUnique({
@@ -71,12 +70,11 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ message: "不正なゲームIDです" }, { status: 400 });
   }
 
-  const existingGame = await prisma.game.findUnique({ where: { id: id as number } });
+  const existingGame = await prisma.game.findFirst({
+    where: { id: id as number, userId },
+  });
   if (!existingGame) {
     return NextResponse.json({ message: "ゲームが見つかりません" }, { status: 404 });
-  }
-  if (existingGame.userId !== userId) {
-    return NextResponse.json({ message: "このゲームへの権限がありません" }, { status: 403 });
   }
 
   await prisma.$transaction(async (tx) => {

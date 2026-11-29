@@ -16,11 +16,8 @@ export async function GET(request: NextRequest) {
   }
 
   const existingPlayer = await prisma.player.findUnique({ where: { id } });
-  if (!existingPlayer) {
+  if (!existingPlayer || existingPlayer.userId !== userId) {
     return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
-  }
-  if (existingPlayer.userId !== userId) {
-    return NextResponse.json({ message: "このプレイヤーへの権限がありません" }, { status: 403 });
   }
 
   const player = await prisma.player.findUnique({
@@ -65,11 +62,8 @@ export async function PUT(req: NextRequest) {
   }
 
   const existingPlayer = await prisma.player.findUnique({ where: { id: id as number } });
-  if (!existingPlayer) {
+  if (!existingPlayer || existingPlayer.userId !== userId) {
     return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
-  }
-  if (existingPlayer.userId !== userId) {
-    return NextResponse.json({ message: "このプレイヤーへの権限がありません" }, { status: 403 });
   }
 
   const updatedPlayer = await prisma.player.update({
@@ -94,11 +88,8 @@ export async function DELETE(req: NextRequest) {
   }
 
   const existingPlayer = await prisma.player.findUnique({ where: { id: id as number } });
-  if (!existingPlayer) {
+  if (!existingPlayer || existingPlayer.userId !== userId) {
     return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
-  }
-  if (existingPlayer.userId !== userId) {
-    return NextResponse.json({ message: "このプレイヤーへの権限がありません" }, { status: 403 });
   }
 
   await prisma.$transaction(async (tx) => {

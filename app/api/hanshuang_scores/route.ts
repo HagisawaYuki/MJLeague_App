@@ -20,11 +20,8 @@ export async function GET(request: NextRequest) {
     where: { id: hanshuangId },
     include: { game: true },
   });
-  if (!existingHanshuang) {
+  if (!existingHanshuang || existingHanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "半荘が見つかりません" }, { status: 404 });
-  }
-  if (existingHanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "この半荘への権限がありません" }, { status: 403 });
   }
 
   const scores = await prisma.hanshuangScore.findMany({
@@ -53,11 +50,8 @@ export async function DELETE(req: NextRequest) {
     where: { id: hanshuangId as number },
     include: { game: true },
   });
-  if (!existingHanshuang) {
+  if (!existingHanshuang || existingHanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "半荘が見つかりません" }, { status: 404 });
-  }
-  if (existingHanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "この半荘への権限がありません" }, { status: 403 });
   }
 
   await prisma.hanshuangScore.deleteMany({ where: { hanshuangId: hanshuangId as number } });

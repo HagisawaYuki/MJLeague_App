@@ -20,11 +20,8 @@ export async function POST(req: NextRequest) {
   }
 
   const existingGame = await prisma.game.findUnique({ where: { id: gameId as number } });
-  if (!existingGame) {
+  if (!existingGame || existingGame.userId !== userId) {
     return NextResponse.json({ message: "ゲームが見つかりません" }, { status: 404 });
-  }
-  if (existingGame.userId !== userId) {
-    return NextResponse.json({ message: "このゲームへの権限がありません" }, { status: 403 });
   }
 
   const hanshuang = await prisma.hanshuang.create({
@@ -51,11 +48,8 @@ export async function DELETE(req: NextRequest) {
     where: { id: id as number },
     include: { game: true },
   });
-  if (!existingHanshuang) {
+  if (!existingHanshuang || existingHanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "半荘が見つかりません" }, { status: 404 });
-  }
-  if (existingHanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "この半荘への権限がありません" }, { status: 403 });
   }
 
   await prisma.$transaction(async (tx) => {

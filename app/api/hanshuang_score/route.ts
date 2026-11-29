@@ -21,11 +21,8 @@ export async function GET(request: NextRequest) {
     where: { id },
     include: { hanshuang: { include: { game: true } } },
   });
-  if (!existingScore) {
+  if (!existingScore || existingScore.hanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "スコアが見つかりません" }, { status: 404 });
-  }
-  if (existingScore.hanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "このスコアへの権限がありません" }, { status: 403 });
   }
 
   return NextResponse.json(existingScore);
@@ -47,26 +44,25 @@ export async function POST(req: NextRequest) {
   }
 
   const player = await prisma.player.findUnique({ where: { id: playerId as number } });
-  if (!player) {
+  if (!player || player.userId !== userId) {
     return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
-  }
-  if (player.userId !== userId) {
-    return NextResponse.json({ message: "このプレイヤーへの権限がありません" }, { status: 403 });
   }
 
   const hanshuang = await prisma.hanshuang.findUnique({
     where: { id: hanshuangId as number },
     include: { game: true },
   });
-  if (!hanshuang) {
+  if (!hanshuang || hanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "半荘が見つかりません" }, { status: 404 });
-  }
-  if (hanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "この半荘への権限がありません" }, { status: 403 });
   }
 
   const hanshuangScore = await prisma.hanshuangScore.create({
-    data: { playerId: playerId as number, hanshuangId: hanshuangId as number, score: score as number, chip: chip as number },
+    data: {
+      playerId: playerId as number,
+      hanshuangId: hanshuangId as number,
+      score: score as number,
+      chip: chip as number,
+    },
   });
   return NextResponse.json(hanshuangScore);
 }
@@ -90,35 +86,31 @@ export async function PUT(req: NextRequest) {
     where: { id: id as number },
     include: { hanshuang: { include: { game: true } } },
   });
-  if (!existingScore) {
+  if (!existingScore || existingScore.hanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "スコアが見つかりません" }, { status: 404 });
-  }
-  if (existingScore.hanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "このスコアへの権限がありません" }, { status: 403 });
   }
 
   const player = await prisma.player.findUnique({ where: { id: playerId as number } });
-  if (!player) {
+  if (!player || player.userId !== userId) {
     return NextResponse.json({ message: "プレイヤーが見つかりません" }, { status: 404 });
-  }
-  if (player.userId !== userId) {
-    return NextResponse.json({ message: "このプレイヤーへの権限がありません" }, { status: 403 });
   }
 
   const hanshuang = await prisma.hanshuang.findUnique({
     where: { id: hanshuangId as number },
     include: { game: true },
   });
-  if (!hanshuang) {
+  if (!hanshuang || hanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "半荘が見つかりません" }, { status: 404 });
-  }
-  if (hanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "この半荘への権限がありません" }, { status: 403 });
   }
 
   const updatedScore = await prisma.hanshuangScore.update({
     where: { id: id as number },
-    data: { score: score as number, chip: chip as number, playerId: playerId as number, hanshuangId: hanshuangId as number },
+    data: {
+      score: score as number,
+      chip: chip as number,
+      playerId: playerId as number,
+      hanshuangId: hanshuangId as number,
+    },
   });
   return NextResponse.json(updatedScore);
 }
@@ -141,11 +133,8 @@ export async function DELETE(req: NextRequest) {
     where: { id: id as number },
     include: { hanshuang: { include: { game: true } } },
   });
-  if (!existingScore) {
+  if (!existingScore || existingScore.hanshuang.game.userId !== userId) {
     return NextResponse.json({ message: "スコアが見つかりません" }, { status: 404 });
-  }
-  if (existingScore.hanshuang.game.userId !== userId) {
-    return NextResponse.json({ message: "このスコアへの権限がありません" }, { status: 403 });
   }
 
   await prisma.hanshuangScore.delete({ where: { id: id as number } });
