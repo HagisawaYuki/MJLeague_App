@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Header from "../components/Header";
 import { Provider } from "../components/ui/provider";
 import { Providers } from "./Providers";
+import "./globals.css";
 
 
 export default function RootLayout({
@@ -10,14 +11,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html suppressHydrationWarning>
-      
+    <html lang="ja" suppressHydrationWarning>
       <body>
         <Suspense>
           <Providers>
             <Provider>
-              <Header></Header>
-              {children}
+              <Header />
+              <main className="app-main">{children}</main>
             </Provider>
           </Providers>
         </Suspense>

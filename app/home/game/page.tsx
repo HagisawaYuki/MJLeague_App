@@ -121,131 +121,143 @@ export default function Home() {
     },[router]);
   
     return (
-        <Box>
-            <Box display="flex">
-                <Button
-                    colorPalette="orange" variant="subtle"
-                    onClick={() => {
-                        router.push("/create/hanshuang");
-                    }}
-                >
-                    半荘を追加
-                </Button>
-                <Button
-                    colorPalette="orange" variant="subtle"
-                    onClick={() => {
-                        router.push("/edit/game/player");
-                    }}
-                >
-                    プレイヤーを変更
-                </Button>
+        <Box className="app-page-card">
+            <Box className="app-page-heading">
                 <Box>
-                    <Button onClick={() => {if(isDelete){setIsDelete(false)}else{setIsDelete(true)}}}>
-                        <Text>半荘削除</Text>
-                    </Button>
-                    <Text>{deletingHanshuangsID}</Text>
+                    <Text className="app-page-eyebrow">GAME DETAIL</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">半荘一覧</Text>
                 </Box>
-                {isDelete && 
-                    <Box>
-                        <Button bg="red" onClick={deleteHanshuangButton}>
-                        <Text>削除</Text>
-                        </Button>
-                    </Box>
-                }
             </Box>
-            <Box>
-                <Table.Root size="sm" striped showColumnBorder>
-                    <Table.Header>
-                        <Table.Row>
-                            <Table.ColumnHeader textAlign="center">
-                            </Table.ColumnHeader>
-                            {hanshuangsTable?.map((player, idx) => (
-                                <Table.ColumnHeader key={idx} textAlign="center">
-                                    <Text as="b">{player.name}</Text>
-                                </Table.ColumnHeader>
+
+            <Box className="app-toolbar">
+                <Box className="app-toolbar-row">
+                    <Button
+                        className="app-button-primary"
+                        onClick={() => router.push("/create/hanshuang")}
+                    >
+                        半荘を追加
+                    </Button>
+                    <Button
+                        className="app-button-secondary"
+                        onClick={() => router.push("/edit/game/player")}
+                    >
+                        プレイヤーを変更
+                    </Button>
+                    <Button
+                        className="app-button-secondary"
+                        onClick={() => setIsDelete((current) => !current)}
+                    >
+                        半荘削除
+                    </Button>
+                    {isDelete && (
+                        <Button className="app-button-danger" onClick={deleteHanshuangButton}>
+                            削除
+                        </Button>
+                    )}
+                </Box>
+            </Box>
+
+            {!hanshuangsTable || !t_hanshuangsTable ? (
+                <Box className="app-state-card"><Text>半荘データを読み込んでいます...</Text></Box>
+            ) : (
+                <Table.ScrollArea className="app-game-table" borderWidth="0">
+                    <Table.Root size="sm" variant="outline" showColumnBorder>
+                        <Table.Header>
+                            <Table.Row>
+                                <Table.ColumnHeader textAlign="center">半荘</Table.ColumnHeader>
+                                {hanshuangsTable.map((player, idx) => (
+                                    <Table.ColumnHeader key={idx} textAlign="center">
+                                        <Text fontWeight="900">{player.name}</Text>
+                                    </Table.ColumnHeader>
+                                ))}
+                            </Table.Row>
+                        </Table.Header>
+                        <Table.Body>
+                            {t_hanshuangsTable.map((row, rowIndex) => (
+                                <Table.Row key={rowIndex}>
+                                    <Table.Cell textAlign="center">
+                                        <Box display="flex" alignItems="center" justifyContent="center" gap={2}>
+                                            {isDelete && (
+                                                <Checkbox.Root
+                                                    variant="subtle"
+                                                    onCheckedChange={(details) => {
+                                                        const isChecked = details.checked;
+                                                        if(isChecked){
+                                                            if(deletingHanshuangsID){
+                                                                setDeletingHanshuangsID([...deletingHanshuangsID, row[0].hanshuangID]);
+                                                            } else {
+                                                                setDeletingHanshuangsID([row[0].hanshuangID]);
+                                                            }
+                                                        } else if(deletingHanshuangsID?.includes(row[0].hanshuangID)){
+                                                            setDeletingHanshuangsID(deletingHanshuangsID.filter((id) => id !== row[0].hanshuangID));
+                                                        }
+                                                    }}
+                                                >
+                                                    <Checkbox.HiddenInput />
+                                                    <Checkbox.Control />
+                                                    <Checkbox.Label />
+                                                </Checkbox.Root>
+                                            )}
+                                            <Text className="app-hanshuang-number">第{rowIndex + 1}戦</Text>
+                                        </Box>
+                                    </Table.Cell>
+                                    {row.map((score, colIndex) => (
+                                        <Table.Cell
+                                            key={colIndex}
+                                            textAlign="center"
+                                            cursor="pointer"
+                                            onClick={() => onSubmit(score.scoreID, score.score, score.chip)}
+                                        >
+                                            <Box className="app-game-score-stack">
+                                                <Text className={score.score > 0 ? "app-value-positive" : score.score < 0 ? "app-value-negative" : "app-value-zero"}>
+                                                    {score.score === 0 ? "0pt" : `${score.score > 0 ? "+" : ""}${score.score/50}pt`}
+                                                </Text>
+                                                <Text className={score.score > 0 ? "app-score-positive" : score.score < 0 ? "app-score-negative" : "app-score-zero"}>
+                                                    {score.score === 0 ? "0pt" : `${score.score > 0 ? "+" : ""}${score.score}pt`}
+                                                </Text>
+                                            </Box>
+                                        </Table.Cell>
+                                    ))}
+                                </Table.Row>
                             ))}
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        {t_hanshuangsTable?.map((row, rowIndex) => (
-                            <Table.Row key={rowIndex}>
+
+                            <Table.Row className="app-hanshuang-chip-row">
                                 <Table.Cell textAlign="center">
-                                    {isDelete && 
-                                        <Checkbox.Root 
-                                            variant="subtle"
-                                            key={rowIndex}
-                                            onCheckedChange={(details) => {
-                                                const isChecked = details.checked;
-                                                if(isChecked){
-                                                    //すでにselectされていたら追加して保存
-                                                    if(deletingHanshuangsID){
-                                                        setDeletingHanshuangsID([...deletingHanshuangsID, row[0].hanshuangID])
-                                                    }
-                                                    //selecyされていなかったら新規追加して保存
-                                                    else{
-                                                        setDeletingHanshuangsID([row[0].hanshuangID]);
-                                                    }
-                                                }
-                                                //チェックがついていなかったら
-                                                else{
-                                                    //selectされているか調べ、すでにselectされているものであったら、配列から削除
-                                                    if(deletingHanshuangsID?.includes(row[0].hanshuangID)){
-                                                        setDeletingHanshuangsID(
-                                                            deletingHanshuangsID.filter((deletingHanshuangsID) => (deletingHanshuangsID !== row[0].hanshuangID))
-                                                        )
-                                                    }
-                                                }
-                                        }}>
-                                            <Checkbox.HiddenInput />
-                                            <Checkbox.Control />
-                                            <Checkbox.Label>
-                                                
-                                            </Checkbox.Label>
-                                        </Checkbox.Root>
-                                    }
-                                    <Text as="b">{rowIndex + 1}</Text>
+                                    <Text fontWeight="900">チップ数</Text>
                                 </Table.Cell>
-                                {row.map((score, colIndex) => (
-                                    <Table.Cell key={colIndex} textAlign="center" onClick={() => {onSubmit(score.scoreID, score.score, score.chip)}}>
-                                        <Box textAlign="center">
-                                            <Text color={score.score < 0 ? "red" : score.score === 0 ? "black" : "blue"}>{score.score/50}pt</Text>
-                                            {/* <Text color={score.chip < 0 ? "red" : score.chip === 0 ? "black" : "blue"}>{score.chip}枚</Text> */}
-                                            <Text color={score.score < 0 ? "red" : score.score === 0 ? "black" : "blue"} as="b">{score.score}pt</Text>
-                                            {/* <Text color={score.score + score.chip*100 < 0 ? "red" : score.score + score.chip*100 === 0 ? "black" : "blue"} as="b">{score.score + score.chip*100}pt</Text> */}
+                                {t_hanshuangsTable[t_hanshuangsTable.length - 1].map((score, colIndex) => (
+                                    <Table.Cell key={colIndex} textAlign="center">
+                                        <Text className={score.chip > 0 ? "app-value-positive" : score.chip < 0 ? "app-value-negative" : "app-value-zero"}>
+                                            {score.chip === 0 ? "0枚" : `${score.chip > 0 ? "+" : ""}${score.chip}枚`}
+                                        </Text>
+                                    </Table.Cell>
+                                ))}
+                            </Table.Row>
+
+                            <Table.Row className="app-hanshuang-total-row">
+                                <Table.Cell textAlign="center">
+                                    <Text fontWeight="900">合計値</Text>
+                                </Table.Cell>
+                                {sumScores?.map((score, colIndex) => (
+                                    <Table.Cell key={colIndex} textAlign="center">
+                                        <Box className="app-game-score-stack">
+                                            <Text className={score.sumScore > 0 ? "app-value-positive" : score.sumScore < 0 ? "app-value-negative" : "app-value-zero"}>
+                                                {score.sumScore === 0 ? "0pt" : `${score.sumScore > 0 ? "+" : ""}${score.sumScore/50}pt`}
+                                            </Text>
+                                            <Text className={score.chip > 0 ? "app-score-positive" : score.chip < 0 ? "app-score-negative" : "app-score-zero"}>
+                                                {score.chip === 0 ? "0枚" : `${score.chip > 0 ? "+" : ""}${score.chip}枚`}
+                                            </Text>
+                                            <Text className={score.sumScore + score.chip*100 > 0 ? "app-value-positive" : score.sumScore + score.chip*100 < 0 ? "app-value-negative" : "app-value-zero"}>
+                                                {score.sumScore + score.chip*100 === 0 ? "0pt" : `${score.sumScore + score.chip*100 > 0 ? "+" : ""}${score.sumScore + score.chip*100}pt`}
+                                            </Text>
                                         </Box>
                                     </Table.Cell>
                                 ))}
                             </Table.Row>
-                        ))}
-                        <Table.Row>
-                            <Table.Cell textAlign="center">
-                                <Text as="b">チップ数</Text>
-                            </Table.Cell>
-                            {t_hanshuangsTable && t_hanshuangsTable[t_hanshuangsTable.length-1].map((score, colIndex) => (
-                                <Table.Cell key={colIndex} textAlign="center">
-                                    <Box textAlign="center">
-                                        <Text color={score.chip < 0 ? "red" : score.chip === 0 ? "black" : "blue"}>{score.chip}枚</Text>
-                                    </Box>
-                                </Table.Cell>
-                            ))}
-                        </Table.Row>
-                        <Table.Row>
-                            <Table.Cell textAlign="center">
-                                <Text as="b">合計値</Text>
-                            </Table.Cell>
-                            {sumScores && sumScores.map((score, colIndex) => (
-                                <Table.Cell key={colIndex} textAlign="center">
-                                    <Box textAlign="center">
-                                        <Text color={score.sumScore < 0 ? "red" : score.sumScore === 0 ? "black" : "blue"}>{score.sumScore/50}pt</Text>
-                                        <Text color={score.chip < 0 ? "red" : score.chip === 0 ? "black" : "blue"}>{score.chip}枚</Text>
-                                        <Text color={score.sumScore + score.chip*100 < 0 ? "red" : score.sumScore + score.chip*100 === 0 ? "black" : "blue"} as="b">{score.sumScore + score.chip*100}pt</Text>
-                                    </Box>
-                                </Table.Cell>
-                            ))}
-                        </Table.Row>
-                    </Table.Body>
-                </Table.Root>
-            </Box>
+                        </Table.Body>
+                    </Table.Root>
+                </Table.ScrollArea>
+            )}
         </Box>
     );
 }

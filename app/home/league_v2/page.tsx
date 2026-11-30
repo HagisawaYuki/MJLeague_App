@@ -38,7 +38,7 @@ type GamesTable = {
 export default function Home() {
   const router = useRouter();
   const { data: session, status } = useSession();
-//   const [sumScores, setSumScores] = useState<{name: string; sumScore: number; chip: number}[]>();
+//   const [sumScores, setSumScores] = useState<{name: string; sumScore: number; chip: number}>();
   const [dataTable, setDataTable] = useState<DataTable>();
   const [rankIdx, setRankIdx] = useState<string[]>([""]);
 
@@ -141,7 +141,9 @@ export default function Home() {
             }
             }
         }
-        const rankCount = _rankCount.map(count => count / gameCount * 100);
+        const rankCount = gameCount === 0
+            ? [0, 0, 0, 0]
+            : _rankCount.map(count => count / gameCount * 100);
         playerFirstSecondPer.push({name: player.name, value: Math.round((rankCount[0] + rankCount[1]) * 100) / 100});
     }
     playerFirstSecondPer.sort((a, b) => b.value - a.value);
@@ -173,9 +175,10 @@ export default function Home() {
         //プレイヤーごとの最高半荘スコアをまとめる
         const _hanshuangScore = [];
         for(const player of players){
-            const scores = player.scores.map(score => score);
+            if(player.scores.length === 0) continue;
+            const scores = [...player.scores];
             scores.sort((a, b) => b.score - a.score);
-            _hanshuangScore.push({name: (await searchPlayerByID(scores[0].playerId)).name, value: scores[0].score});
+            _hanshuangScore.push({name: player.name, value: scores[0].score});
         }
         //プレイヤーごとの最高半荘スコアをソートする
         _hanshuangScore.sort((a, b) => b.value - a.value);
@@ -207,42 +210,44 @@ export default function Home() {
   if (!session) return <Text>ログインしていません</Text>;
 
   return (
-    <Box>
+    <Box className="app-page-card">
+      <Box className="app-page-heading">
         <Box>
-          <Box>
-            <Text fontSize="3xl" as="b">リーグデータ</Text>
-          </Box>
-          {dataTableHeader.map((header, idx) => (
-
-          
-            <Box key={header.name}>
-                <Text as="b" fontSize="2xl">{header.name}</Text>
-                <Table.ScrollArea borderWidth="1px" maxW="xl" width="90%">
-                <Table.Root variant="outline" showColumnBorder>
-                    <Table.Header>
-                        <Table.Row>
-                        {rankIdx.map((rank) => (
-                            <Table.ColumnHeader key={rank}>{rank}</Table.ColumnHeader>
-                        ))}
-                        </Table.Row>
-                    </Table.Header>
-                    <Table.Body>
-                        <Table.Row>
-                            {relateHeaderAndTable(idx)?.map((data) => (
-                                <Table.Cell key={data.name}>
-                                    <Box textAlign="center">
-                                        <Text>{data.name}</Text>
-                                        <Text>{data.value + header.unit}</Text>
-                                    </Box>
-                                </Table.Cell>
-                            ))}
-                        </Table.Row>
-                    </Table.Body>
-                </Table.Root>
-                </Table.ScrollArea>
-            </Box>
-          ))}
+          <Text className="app-page-eyebrow">LEAGUE DATA</Text>
+          <Text as="h1" fontSize="2xl" fontWeight="900">リーグ成績</Text>
         </Box>
+      </Box>
+
+      <Box display="grid" gap={5}>
+        {dataTableHeader.map((header, idx) => (
+          <Box key={header.name} borderWidth="1px" borderColor="border" borderRadius="14px" p={{ base: 3, md: 5 }}>
+            <Text className="app-section-title" mb={3}>{header.name}</Text>
+            <Table.ScrollArea className="app-score-table" borderWidth="0">
+              <Table.Root variant="outline" showColumnBorder>
+                <Table.Header>
+                  <Table.Row>
+                    {rankIdx.map((rank) => (
+                      <Table.ColumnHeader key={rank} textAlign="center">{rank}</Table.ColumnHeader>
+                    ))}
+                  </Table.Row>
+                </Table.Header>
+                <Table.Body>
+                  <Table.Row>
+                    {relateHeaderAndTable(idx)?.map((data) => (
+                      <Table.Cell key={data.name}>
+                        <Box textAlign="center">
+                          <Text fontWeight="800">{data.name}</Text>
+                          <Text color="blue.600" fontWeight="900">{data.value}{header.unit}</Text>
+                        </Box>
+                      </Table.Cell>
+                    ))}
+                  </Table.Row>
+                </Table.Body>
+              </Table.Root>
+            </Table.ScrollArea>
+          </Box>
+        ))}
+      </Box>
     </Box>
   );
 }

@@ -121,76 +121,35 @@ export default function Home() {
 
     }, [han, hu, honba, isParent, isRon])
   return (
-    <Box display="flex" justifyContent="center">
-        <Box marginTop="5%" width="100%">
-            <Text as="b" fontSize="2xl">スコアを検索</Text>
-            <Box>
-                <Box display="flex">
-                    <Text>子</Text>
-                    <Switch.Root
-                        checked={isParent}
-                        onCheckedChange={(e) => setIsParent(e.checked)}
-                    >
-                        <Switch.HiddenInput />
-                        <Switch.Control>
-                            <Switch.Thumb />
-                        </Switch.Control>
-                        <Switch.Label />
-                    </Switch.Root>
-                    <Text>親</Text>
-                </Box>
-                <Box display="flex">
-                    <Text>ツモ</Text>
-                    <Switch.Root
-                        checked={isRon}
-                        onCheckedChange={(e) => setIsRon(e.checked)}
-                    >
-                        <Switch.HiddenInput />
-                        <Switch.Control>
-                            <Switch.Thumb />
-                        </Switch.Control>
-                        <Switch.Label />
-                    </Switch.Root>
-                    <Text>ロン</Text>
-                </Box>
-                <Text>飜数</Text>
-                <NumberInput.Root
-                    value={JSON.stringify(han)}
-                    onValueChange={(e) => {
-                        const newHan = Number(e.value);
-                        setHan(newHan);
-                    }}
-                >
-                <NumberInput.Control />
-                <NumberInput.Input />
-                </NumberInput.Root>
-                <Text>符数</Text>
-                <NumberInput.Root
-                    value={JSON.stringify(hu)}
-                    onValueChange={(e) => {
-                        const newHu = Number(e.value);
-                        setHu(newHu);
-                    }}
-                >
-                <NumberInput.Control />
-                <NumberInput.Input />
-                </NumberInput.Root>
-                <Text>本場数</Text>
-                <NumberInput.Root
-                    value={JSON.stringify(honba)}
-                    onValueChange={(e) => {
-                        const newHonba = Number(e.value);
-                        setHonba(newHonba);
-                    }}
-                >
-                <NumberInput.Control />
-                <NumberInput.Input />
-                </NumberInput.Root>
-            </Box>
-            <Box bg="#EEE" width={!isRon && !isParent ? "40%" : "20%"} marginTop="2%" display="flex" justifyContent="flex-end" >
-                <Text fontSize="xl" as="b" marginRight="5%">{score}</Text>
-            </Box>
+    <Box className="app-page-card app-page-card-narrow">
+      <Box className="app-page-heading">
+        <Box>
+          <Text className="app-page-eyebrow">SCORE SEARCH</Text>
+          <Text as="h1" fontSize="2xl" fontWeight="900">スコア検索</Text>
         </Box>
+      </Box>
+
+      <Box className="app-form-grid" mb={5}>
+        <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+          <Text className="app-section-title" mb={3}>役種</Text>
+          <Box display="flex" alignItems="center" justifyContent="space-between" gap={3}><Text>子</Text><Switch.Root checked={isParent} onCheckedChange={(e) => setIsParent(e.checked)}><Switch.HiddenInput /><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Root><Text>親</Text></Box>
+        </Box>
+        <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+          <Text className="app-section-title" mb={3}>和了形</Text>
+          <Box display="flex" alignItems="center" justifyContent="space-between" gap={3}><Text>ツモ</Text><Switch.Root checked={isRon} onCheckedChange={(e) => setIsRon(e.checked)}><Switch.HiddenInput /><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Root><Text>ロン</Text></Box>
+        </Box>
+      </Box>
+
+      <Box className="app-form-grid">
+        <Box className="app-form-row"><Text fontWeight="800">飜数</Text><NumberInput.Root value={JSON.stringify(han)} onValueChange={(e) => setHan(Number(e.value))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>
+        <Box className="app-form-row"><Text fontWeight="800">符数</Text><NumberInput.Root value={JSON.stringify(hu)} onValueChange={(e) => setHu(Number(e.value))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>
+        <Box className="app-form-row"><Text fontWeight="800">本場数</Text><NumberInput.Root value={JSON.stringify(honba)} onValueChange={(e) => setHonba(Number(e.value))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>
+      </Box>
+
+      <Box className="app-result-panel" mt={5} p={6} textAlign="center">
+        <Text className="app-muted" mb={1}>検索結果</Text>
+        <Text className="app-result-value">{score}</Text>
+      </Box>
     </Box>
   );
 }
