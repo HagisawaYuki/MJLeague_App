@@ -23,10 +23,11 @@ export default function SignupPage() {
         body: JSON.stringify({ name, password }),
       });
 
-      if (res.ok) {
+      const data = await res.json().catch(() => ({ message: "サーバーからの応答を処理できませんでした" }));
+
+      if (res.status === 201) {
         router.push("/login");
       } else {
-        const data = await res.json();
         setError(data.message ? `登録に失敗しました: ${data.message}` : '登録に失敗しました');
       }
     } catch {
