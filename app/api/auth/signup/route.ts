@@ -25,7 +25,16 @@ export async function POST(req: Request) {
     await createUser(name.trim(), hashedPassword);
 
     return NextResponse.json({ message: 'ユーザー登録成功' }, { status: 201 });
-  } catch {
+  } catch (error) {
+    if (
+      typeof error === "object" &&
+      error !== null &&
+      "code" in error &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json({ message: 'すでに登録されています' }, { status: 409 });
+    }
+
     return NextResponse.json({ message: 'サーバーエラー' }, { status: 500 });
   }
 }
