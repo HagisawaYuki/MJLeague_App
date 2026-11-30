@@ -1,5 +1,5 @@
 "use client"
-import { Box, Button, Table, Text } from "@chakra-ui/react";
+import { Box, Button, Text } from "@chakra-ui/react";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { PlayerWithHanshuangScore, searchPlayerByID } from "../../api/player";
@@ -87,8 +87,12 @@ export default function Home() {
         }
       }
     }
-    const rankCount = _rankCount.map(count => Math.round(count / gameCount * 100 * 100) / 100);
-    const minusPointPer = Math.round(minusPointCount / gameCount * 100 * 100) / 100;
+    const rankCount = gameCount === 0
+      ? [0, 0, 0, 0]
+      : _rankCount.map(count => Math.round(count / gameCount * 100 * 100) / 100);
+    const minusPointPer = gameCount === 0
+      ? 0
+      : Math.round(minusPointCount / gameCount * 100 * 100) / 100;
     const _dataTable: DataTable = {
       totalPoint: pointCount + chipCount * 100,
       pointCount: pointCount,
@@ -119,60 +123,63 @@ export default function Home() {
     init();
   },[router, session]);
 
-  if (status === 'loading') return <Text>Loading...</Text>;
-  if (!session) return <Text>ログインしていません</Text>;
+  if (status === 'loading') return <Box className="app-state-card"><Text>データを読み込んでいます...</Text></Box>;
+  if (!session) return <Box className="app-state-card" role="alert"><Text>ログインが必要です</Text></Box>;
+
+  const summaryItems = [
+    { label: dataTableHeader1[0].name, value: dataTable?.totalPoint ?? '-', unit: 'pt' },
+    { label: dataTableHeader1[1].name, value: dataTable?.pointCount ?? '-', unit: 'pt' },
+    { label: dataTableHeader1[2].name, value: dataTable?.chipCount ?? '-', unit: '枚' },
+    { label: dataTableHeader1[3].name, value: dataTable?.gameConut ?? '-', unit: '回' },
+  ];
+
+  const rankItems = [
+    { label: dataTableHeader2[0].name, value: dataTable?.firstPer ?? '-' },
+    { label: dataTableHeader2[1].name, value: dataTable?.secondPer ?? '-' },
+    { label: dataTableHeader2[2].name, value: dataTable?.thirdPer ?? '-' },
+    { label: dataTableHeader2[3].name, value: dataTable?.fourthPer ?? '-' },
+    { label: dataTableHeader2[4].name, value: dataTable?.minusPer ?? '-' },
+  ];
 
   return (
-    <Box>
+    <Box className="app-page-card">
+      <Box className="app-page-heading app-player-heading">
         <Box>
+          <Text className="app-page-eyebrow">PLAYER DATA</Text>
+          <Text as="h1" fontSize="2xl" fontWeight="900">{playerName ? `${playerName}の成績` : 'プレイヤー成績'}</Text>
+        </Box>
+        <Button className="app-button-secondary" onClick={() => router.push("/edit/player")}>名前を変更</Button>
+      </Box>
+
+      {!dataTable ? (
+        <Box className="app-state-card"><Text>成績データを集計しています...</Text></Box>
+      ) : (
+        <Box display="grid" gap={6}>
           <Box>
-            <Text fontSize="2xl" as="b">{playerName}のデータ</Text>
-            <Button colorPalette="orange" variant="subtle" onClick={() => {
-              router.push("/edit/player")
-            }}>
-              <Text>名前を変更する</Text>
-            </Button>
+            <Text className="app-section-title" mb={3}>基本成績</Text>
+            <Box className="app-metric-grid">
+              {summaryItems.map((item) => (
+                <Box className="app-metric-card" key={item.label}>
+                  <Text className="app-metric-label">{item.label}</Text>
+                  <Text className="app-metric-value">{item.value}<Text as="span" className="app-metric-unit">{item.unit}</Text></Text>
+                </Box>
+              ))}
+            </Box>
           </Box>
+
           <Box>
-            <Table.Root variant="outline" showColumnBorder>
-              <Table.Header>
-                <Table.Row>
-                  {dataTableHeader1.map((header) => (
-                    <Table.ColumnHeader key={header.name}>{header.name}</Table.ColumnHeader>
-                  ))}
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                <Table.Row>
-                  <Table.Cell>{dataTable?.totalPoint}</Table.Cell>
-                  <Table.Cell>{dataTable?.pointCount}</Table.Cell>
-                  <Table.Cell>{dataTable?.chipCount}</Table.Cell>
-                  <Table.Cell>{dataTable?.gameConut}</Table.Cell>
-                </Table.Row>
-              </Table.Body>
-            </Table.Root>
-          </Box>
-          <Box>
-            <Table.Root variant="outline" showColumnBorder>
-              <Table.Header>
-                <Table.Row>
-                  {dataTableHeader2.map((header) => (
-                    <Table.ColumnHeader key={header.name}>{header.name}</Table.ColumnHeader>
-                  ))}
-                </Table.Row>
-              </Table.Header>
-              <Table.Body>
-                <Table.Row>
-                  <Table.Cell>{dataTable?.firstPer}%</Table.Cell>
-                  <Table.Cell>{dataTable?.secondPer}%</Table.Cell>
-                  <Table.Cell>{dataTable?.thirdPer}%</Table.Cell>
-                  <Table.Cell>{dataTable?.fourthPer}%</Table.Cell>
-                  <Table.Cell>{dataTable?.minusPer}%</Table.Cell>
-                </Table.Row>                
-              </Table.Body>
-            </Table.Root>
+            <Text className="app-section-title" mb={3}>着順・着抜け率</Text>
+            <Box className="app-metric-grid app-metric-grid-five">
+              {rankItems.map((item) => (
+                <Box className="app-metric-card" key={item.label}>
+                  <Text className="app-metric-label">{item.label}</Text>
+                  <Text className="app-metric-value">{item.value}<Text as="span" className="app-metric-unit">%</Text></Text>
+                </Box>
+              ))}
+            </Box>
           </Box>
         </Box>
+      )}
     </Box>
   );
 }

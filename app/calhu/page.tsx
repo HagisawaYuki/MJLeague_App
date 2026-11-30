@@ -33,110 +33,52 @@ export default function Home() {
         setHu(_hu);
     }, [agari, isAtama, isMachi, chunMentu, yaoMentu])
   return (
-    
-    <Box display="flex" justifyContent="center">
-        <Box marginTop="5%" width="100%">
-            <Text as="b" fontSize="2xl">符計算</Text>
-            <Box marginLeft="2%">
-                <Box marginTop="2%">
-                    <Text as="b" fontSize="xl">アガリ方</Text>
-                    <RadioGroup.Root value={agari} onValueChange={(e) => setAgari(e.value ? e.value : "0")}>
-                        <HStack gap="6">
-                            <RadioGroup.Item value={"10"}>
-                                <RadioGroup.ItemHiddenInput />
-                                <RadioGroup.ItemIndicator />
-                                <RadioGroup.ItemText>門前ロン</RadioGroup.ItemText>
-                            </RadioGroup.Item>
-                            <RadioGroup.Item value={"2"}>
-                                <RadioGroup.ItemHiddenInput />
-                                <RadioGroup.ItemIndicator />
-                                <RadioGroup.ItemText>ツモ</RadioGroup.ItemText>
-                            </RadioGroup.Item>
-                            <RadioGroup.Item value={"0"}>
-                                <RadioGroup.ItemHiddenInput />
-                                <RadioGroup.ItemIndicator />
-                                <RadioGroup.ItemText>ロン</RadioGroup.ItemText>
-                            </RadioGroup.Item>
-                        </HStack>
-                    </RadioGroup.Root>
-                </Box>
-                <Box marginTop="2%">
-                    <Text as="b" fontSize="xl">待ち形</Text>
-                    <Box display="flex">
-                        <Text>その他</Text>
-                        <Switch.Root
-                            checked={isMachi}
-                            onCheckedChange={(e) => setIsMachi(e.checked)}
-                        >
-                            <Switch.HiddenInput />
-                            <Switch.Control>
-                                <Switch.Thumb />
-                            </Switch.Control>
-                            <Switch.Label />
-                        </Switch.Root>
-                        <Text>ペンチャン、カンチャン、単騎</Text>
-                    </Box>
-                </Box>
-                <Box marginTop="2%">
-                    <Text as="b" fontSize="xl">雀頭</Text>
-                    <Box display="flex">
-                        <Text>その他</Text>
-                        <Switch.Root
-                            checked={isAtama}
-                            onCheckedChange={(e) => setIsAtama(e.checked)}
-                        >
-                            <Switch.HiddenInput />
-                            <Switch.Control>
-                                <Switch.Thumb />
-                            </Switch.Control>
-                            <Switch.Label />
-                        </Switch.Root>
-                        <Text>役牌</Text>
-                    </Box>
-                </Box>
-                <Box marginTop="2%">
-                    <Text as="b" fontSize="xl">幺九牌(メンツ数)</Text>
-                    {yaoMentu.map((count, idx) => (
-                        <Box key={idx}>
-                            <Text>{mentuName[idx]}</Text>
-                            <NumberInput.Root
-                                value={JSON.stringify(count)}
-                                onValueChange={(e) => {
-                                    const newValue = yaoMentu.map((v, j) => idx === j ? Number(e.value) : v);
-                                    setYaoMentu(newValue);
-                                }}
-                            >
-                                <NumberInput.Control />
-                                <NumberInput.Input />
-                            </NumberInput.Root>
-                        </Box>
-                    ))}
-                </Box>
-                <Box marginTop="2%">
-                    <Text as="b" fontSize="xl">中張牌(メンツ数)</Text>
-                    {chunMentu.map((count, idx) => (
-                        <Box key={idx}>
-                            <Text>{mentuName[idx]}</Text>
-                            <NumberInput.Root
-                                value={JSON.stringify(count)}
-                                onValueChange={(e) => {
-                                    const newValue = chunMentu.map((v, j) => idx === j ? Number(e.value) : v);
-                                    setChunMentu(newValue);
-                                }}
-                            >
-                                <NumberInput.Control />
-                                <NumberInput.Input />
-                            </NumberInput.Root>
-                        </Box>
-                    ))}
-                </Box>
-            </Box>
-            <Box bg="#EEE" width="40%" marginTop="2%" display="flex" justifyContent="flex-end" >
-                <Text fontSize="xl" as="b" marginRight="5%">{hu}符</Text>
-                <Text fontSize="xl" as="b" marginRight="5%">→</Text>
-                <Text fontSize="xl" as="b" marginRight="5%">{Math.ceil(hu / 10) * 10}符</Text>
-            </Box>
+    <Box className="app-page-card app-page-card-narrow">
+      <Box className="app-page-heading">
+        <Box>
+          <Text className="app-page-eyebrow">FU CALCULATOR</Text>
+          <Text as="h1" fontSize="2xl" fontWeight="900">符計算</Text>
         </Box>
+      </Box>
+
+      <Box display="grid" gap={5}>
+        <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+          <Text className="app-section-title" mb={3}>アガリ方</Text>
+          <RadioGroup.Root value={agari} onValueChange={(e) => setAgari(e.value ? e.value : "0")}>
+            <HStack gap="6" flexWrap="wrap">
+              <RadioGroup.Item value="10"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /><RadioGroup.ItemText>門前ロン</RadioGroup.ItemText></RadioGroup.Item>
+              <RadioGroup.Item value="2"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /><RadioGroup.ItemText>ツモ</RadioGroup.ItemText></RadioGroup.Item>
+              <RadioGroup.Item value="0"><RadioGroup.ItemHiddenInput /><RadioGroup.ItemIndicator /><RadioGroup.ItemText>ロン</RadioGroup.ItemText></RadioGroup.Item>
+            </HStack>
+          </RadioGroup.Root>
+        </Box>
+
+        <Box className="app-form-grid">
+          <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+            <Text className="app-section-title" mb={3}>待ち形</Text>
+            <Box display="flex" alignItems="center" justifyContent="space-between" gap={3}><Text>その他</Text><Switch.Root checked={isMachi} onCheckedChange={(e) => setIsMachi(e.checked)}><Switch.HiddenInput /><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Root><Text textAlign="right">ペンチャン・カンチャン・単騎</Text></Box>
+          </Box>
+          <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+            <Text className="app-section-title" mb={3}>雀頭</Text>
+            <Box display="flex" alignItems="center" justifyContent="space-between" gap={3}><Text>その他</Text><Switch.Root checked={isAtama} onCheckedChange={(e) => setIsAtama(e.checked)}><Switch.HiddenInput /><Switch.Control><Switch.Thumb /></Switch.Control></Switch.Root><Text>役牌</Text></Box>
+          </Box>
+        </Box>
+
+        <Box className="app-form-grid">
+          <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+            <Text className="app-section-title" mb={3}>幺九牌（メンツ数）</Text>
+            <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={3}>{yaoMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setYaoMentu(yaoMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
+          </Box>
+          <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
+            <Text className="app-section-title" mb={3}>中張牌（メンツ数）</Text>
+            <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={3}>{chunMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setChunMentu(chunMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
+          </Box>
+        </Box>
+
+        <Box className="app-result-panel" p={5} display="flex" alignItems="center" justifyContent="flex-end" gap={4}>
+          <Text fontSize="lg" fontWeight="800">{hu}符</Text><Text fontSize="lg">→</Text><Text className="app-result-value" fontSize="2xl">{Math.ceil(hu / 10) * 10}符</Text>
+        </Box>
+      </Box>
     </Box>
   );
 }

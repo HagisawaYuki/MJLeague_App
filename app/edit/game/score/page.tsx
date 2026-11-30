@@ -30,35 +30,49 @@ export default function Home() {
         editGameScoreInit();
     }, [router]);
     return (
-        <Box display="flex" justifyContent="center">
-            <Box width="60%" bg="#EEE" padding="5%" marginTop="5%">
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
                 <Box>
-                    <Text fontSize="xl" as="b">スコアを変更</Text>
+                    <Text className="app-page-eyebrow">EDIT SCORE</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">スコアを変更</Text>
                 </Box>
-                <Box display="flex" marginLeft="3%">
-                    <Text>(変更前のスコア・・・ </Text>
-                    <Text>score: {score}</Text>
-                    <Text>chip: {chip})</Text>
+            </Box>
+
+            <Box display="grid" gap={5}>
+                <Box borderWidth="1px" borderColor="border" borderRadius="14px" bg="gray.50" p={5}>
+                    <Text mb={3} color="gray.600" fontWeight="800">変更前の値</Text>
+                    <Box className="app-edit-score-summary">
+                        <Box>
+                            <Text className="app-edit-score-label">スコア</Text>
+                            <Text className="app-edit-score-value">{score ?? '-'}pt</Text>
+                        </Box>
+                        <Box>
+                            <Text className="app-edit-score-label">チップ</Text>
+                            <Text className="app-edit-score-value">{chip ?? '-'}枚</Text>
+                        </Box>
+                    </Box>
                 </Box>
-                <Box marginTop="5%">
-                    <form action={editHanshuangScore}>
-                        <Input type="hidden" {...register('scoreID')} value={scoreID}></Input>
-                        
-                        <Box >
-                            <Text as="b">変更後のスコアを入力</Text>
-                            <Input type="number" bg="white" {...register('score')} placeholder=""></Input>
+
+                <form action={editHanshuangScore}>
+                    <Input type="hidden" {...register('scoreID')} value={scoreID}></Input>
+                    <Box display="grid" gap={5}>
+                        <Box className="app-form-row">
+                            <Text fontWeight="800">変更後のスコア</Text>
+                            <Text className="app-muted" fontSize="sm">入力例：25000、-1000</Text>
+                            <Input type="number" {...register('score')} placeholder="スコアを入力" required></Input>
                         </Box>
-                        <Box marginTop="5%">
-                            <Text as="b">変更後のチップ数を入力</Text>
-                            <Input type="number" bg="white" {...register('chip')} placeholder=""></Input>
+                        <Box className="app-form-row">
+                            <Text fontWeight="800">変更後のチップ数</Text>
+                            <Text className="app-muted" fontSize="sm">入力例：3、-2</Text>
+                            <Input type="number" {...register('chip')} placeholder="チップ数を入力" required></Input>
                         </Box>
-                        <Box marginTop="5%">
-                            <Button type="submit" colorPalette="red" variant="subtle">
-                                <Text>スコアを変更</Text>
+                        <Box display="flex" justifyContent={{ base: 'stretch', sm: 'flex-end' }}>
+                            <Button className="app-button-primary" w={{ base: '100%', sm: 'auto' }} type="submit">
+                                スコアを変更
                             </Button>
                         </Box>
-                    </form>
-                </Box>
+                    </Box>
+                </form>
             </Box>
         </Box>
     );

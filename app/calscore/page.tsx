@@ -67,75 +67,45 @@ export default function Create() {
     }, [scores, chips]);
     
     return(
-        <Box display="flex" justifyContent="center">
-            <Box width="70%" bg="#EEE" marginTop="5%" padding="5%">
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
                 <Box>
-                    <Text fontSize="3xl">スコア計算</Text>
+                    <Text className="app-page-eyebrow">SCORE CALCULATION</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">スコア計算</Text>
                 </Box>
-                    <Table.Root size="sm">
-                        <Table.Header>
-                            <Table.Row>
-                                <Table.ColumnHeader></Table.ColumnHeader>
-                                <Table.ColumnHeader>player1</Table.ColumnHeader>
-                                <Table.ColumnHeader>player2</Table.ColumnHeader>
-                                <Table.ColumnHeader>player3</Table.ColumnHeader>
-                                <Table.ColumnHeader>player4</Table.ColumnHeader>
-                            </Table.Row>
-                        </Table.Header>
-                        <Table.Body>
-                            <Table.Row>
-                                <Table.Cell>
-                                    <Text>スコア</Text>
-                                </Table.Cell>
-                                {scores.map((score, i) => (
-                                    <Table.Cell key={i}>
-                                        <NumberInput.Root
-                                            value={score}
-                                            onValueChange={(e) => {
-                                                const newScores = scores.map((score, j) => i === j ? e.value : score);
-                                                setScores(newScores);
-                                            }}
-                                        >
-                                        <NumberInput.Control />
-                                        <NumberInput.Input />
-                                        </NumberInput.Root>
-                                    </Table.Cell>
-                                ))}
-                            </Table.Row>
-                            <Table.Row>
-                                <Table.Cell>
-                                    <Text>チップ</Text>
-                                </Table.Cell>
-                                {chips.map((chip, i) => (
-                                    <Table.Cell key={i}>
-                                        <NumberInput.Root
-                                            value={chip}
-                                            onValueChange={(e) => {
-                                                const newChips = chips.map((chip, j) => i === j ? e.value : chip);
-                                                setChips(newChips);
-                                            }}
-                                        >
-                                        <NumberInput.Control />
-                                        <NumberInput.Input />
-                                        </NumberInput.Root>
-                                    </Table.Cell>
-                                ))}
-                            </Table.Row>
-                            <Table.Row>
-                                <Table.Cell>
-                                    <Text>ポイント</Text>
-                                </Table.Cell>
-                                {points.map((point, i) => (
-                                    <Table.Cell key={i}>
-                                        <Text>{point}</Text>
-                                    </Table.Cell>
-                                ))}
-                            </Table.Row>
-                            
-                        </Table.Body>
-                    </Table.Root>
-                    {checkScores() === false && <Text color="red">点数が正しくないです</Text>}
             </Box>
+            <Table.ScrollArea className="app-score-table" borderWidth="0">
+                <Table.Root size="sm">
+                    <Table.Header>
+                        <Table.Row>
+                            <Table.ColumnHeader></Table.ColumnHeader>
+                            <Table.ColumnHeader textAlign="center">プレイヤー1</Table.ColumnHeader>
+                            <Table.ColumnHeader textAlign="center">プレイヤー2</Table.ColumnHeader>
+                            <Table.ColumnHeader textAlign="center">プレイヤー3</Table.ColumnHeader>
+                            <Table.ColumnHeader textAlign="center">プレイヤー4</Table.ColumnHeader>
+                        </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                        <Table.Row>
+                            <Table.Cell><Text fontWeight="800">スコア</Text></Table.Cell>
+                            {scores.map((score, i) => (
+                                <Table.Cell key={i}><NumberInput.Root value={score} onValueChange={(e) => setScores(scores.map((v, j) => i === j ? e.value : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Table.Cell>
+                            ))}
+                        </Table.Row>
+                        <Table.Row>
+                            <Table.Cell><Text fontWeight="800">チップ</Text></Table.Cell>
+                            {chips.map((chip, i) => (
+                                <Table.Cell key={i}><NumberInput.Root value={chip} onValueChange={(e) => setChips(chips.map((v, j) => i === j ? e.value : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Table.Cell>
+                            ))}
+                        </Table.Row>
+                        <Table.Row>
+                            <Table.Cell><Text fontWeight="800">ポイント</Text></Table.Cell>
+                            {points.map((point, i) => <Table.Cell key={i} textAlign="center"><Text className="app-result-value" fontSize="lg">{point}</Text></Table.Cell>)}
+                        </Table.Row>
+                    </Table.Body>
+                </Table.Root>
+            </Table.ScrollArea>
+            {!checkScores() && <Text role="alert" mt={4}>点数の合計は100,000点にしてください</Text>}
         </Box>
     )
 }

@@ -40,107 +40,112 @@ export default function Create() {
         
     }, [router, session])
 
-    if (status === 'loading') return <Text>Loading...</Text>;
-    if (!session) return <Text>ログインしていません</Text>;
+    if (status === 'loading') return <Box className="app-state-card"><Text>プレイヤー情報を読み込んでいます...</Text></Box>;
+    if (!session) return <Box className="app-state-card" role="alert"><Text>ログインが必要です</Text></Box>;
+
+    const selectedCount = selectedPlayers?.length ?? 0;
 
     return(
-        <Box display="flex" justifyContent="center">
-            <Box width="70%" bg="#EEE" marginTop="5%" padding="5%">
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
                 <Box>
-                    <Text fontSize="2xl" as="b">メンバーを4人選択</Text>
+                    <Text className="app-page-eyebrow">NEW GAME</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">ゲームを作成</Text>
                 </Box>
-                <Box display="flex">
-                    {players && players.map((player: Player, index: number) => {
-                        return (
-                            <Box key={player.id}
-                                padding="1%"
-                                marginTop="2%"
-                                marginBottom="2%"
-                                marginLeft="2%"
-                            >
-                                <Checkbox.Root 
-                                colorPalette={index % 2 === 0 ? "blue" : "red"}
-                                variant="subtle"
-                                key={player.id}
-                                onCheckedChange={(details) => {
-                                    const isChecked = details.checked;
-                                    if(isChecked){
-                                        //すでにselectされていたら追加して保存
-                                        if(selectedPlayers){
-                                            setSelectedPlayers([...selectedPlayers, player.id])
+            </Box>
+
+            <Box display="grid" gap={5}>
+                <Box className="app-create-game-section">
+                    <Box className="app-create-game-section-head">
+                        <Box>
+                            <Text className="app-create-game-step">STEP 1</Text>
+                            <Text className="app-section-title">メンバーを選択</Text>
+                        </Box>
+                        <Text className={selectedCount === 4 ? "app-selection-count app-selection-count-ready" : "app-selection-count"}>
+                            {selectedCount} / 4人
+                        </Text>
+                    </Box>
+
+                    <Box className="app-create-player-grid">
+                        {players?.map((player: Player) => {
+                            const isSelected = selectedPlayers?.includes(player.id) ?? false;
+                            return (
+                                <Checkbox.Root
+                                    key={player.id}
+                                    checked={isSelected}
+                                    onCheckedChange={(details) => {
+                                        const isChecked = details.checked;
+                                        if(isChecked){
+                                            setSelectedPlayers(selectedPlayers ? [...selectedPlayers, player.id] : [player.id]);
+                                        } else if(selectedPlayers?.includes(player.id)){
+                                            setSelectedPlayers(selectedPlayers.filter((selectedPlayer) => selectedPlayer !== player.id));
                                         }
-                                        //selecyされていなかったら新規追加して保存
-                                        else{
-                                            setSelectedPlayers([player.id]);
-                                        }
-                                    }
-                                    //チェックがついていなかったら
-                                    else{
-                                        //selectされているか調べ、すでにselectされているものであったら、配列から削除
-                                        if(selectedPlayers?.includes(player.id)){
-                                            setSelectedPlayers(
-                                                selectedPlayers.filter((selectedPlayer) => (selectedPlayer !== player.id))
-                                            )
-                                        }
-                                    }
-                                }}>
+                                        setIsSelectPlayer(false);
+                                        setSelectPlayersErrorMessage("");
+                                    }}
+                                >
                                     <Checkbox.HiddenInput />
-                                    <Checkbox.Control />
-                                    <Checkbox.Label>
-                                        <Box>
-                                            <Text color={index % 2 === 0 ? "blue" : "red"}>{player.name}</Text>
-                                        </Box>
-                                    </Checkbox.Label>
+                                    <Box className={isSelected ? "app-create-player-choice app-create-player-choice-active" : "app-create-player-choice"}>
+                                        <Checkbox.Control />
+                                        <Checkbox.Label>
+                                            <Text fontWeight="900">{player.name}</Text>
+                                        </Checkbox.Label>
+                                    </Box>
                                 </Checkbox.Root>
-                            </Box>
-                        );
-                    })}
+                            );
+                        })}
+                    </Box>
+
+                    {selectPlayersErrorMessage && <Text role="alert" className="app-selection-error">{selectPlayersErrorMessage}</Text>}
+                    {isSelectPlayer && <Text role="status" className="app-selection-success">4人のメンバー選択が完了しました</Text>}
+
+                    <Box display="flex" justifyContent={{ base: 'stretch', sm: 'flex-end' }}>
+                        <Button
+                            className="app-button-primary"
+                            w={{ base: '100%', sm: 'auto' }}
+                            disabled={selectedCount !== 4}
+                            onClick={() => {
+                                if(selectedCount === 4 && selectedPlayers){
+                                    localStorage.removeItem("players");
+                                    localStorage.setItem("players", JSON.stringify(selectedPlayers));
+                                    setSelectPlayersErrorMessage("");
+                                    setIsSelectPlayer(true);
+                                } else {
+                                    setSelectPlayersErrorMessage("参加するプレイヤーを4人選択してください。");
+                                    setIsSelectPlayer(false);
+                                }
+                            }}
+                        >
+                            メンバーを確定
+                        </Button>
+                    </Box>
                 </Box>
-                <Box>
-                    {!isSelectPlayer && <Text color="red">{selectPlayersErrorMessage}</Text>}
-                </Box>
-                <Box>
-                    <Button
-                    colorPalette="orange" 
-                    variant="subtle"
-                    onClick={() => {
-                        //チェックされている数がちょうど４なら
-                        if(selectedPlayers?.length == 4){
-                            //ローカルストレージに試合するplayersを保存
-                            localStorage.removeItem("players");
-                            localStorage.setItem("players", JSON.stringify(selectedPlayers));
-                            setSelectPlayersErrorMessage("");
-                            setIsSelectPlayer(true);
-                        }
-                        // そうでないならエラーメッセージを表示
-                        else{
-                            setSelectPlayersErrorMessage("4人選択してください。");
-                            setIsSelectPlayer(false);
-                        }
-                    }}
-                    >
-                        メンバー確定
-                    </Button>
-                </Box>
-                <Box marginTop="4%">
+
+                <Box className={isSelectPlayer ? "app-create-game-section" : "app-create-game-section app-create-game-section-disabled"}>
+                    <Box>
+                        <Text className="app-create-game-step">STEP 2</Text>
+                        <Text className="app-section-title">日付を選択</Text>
+                    </Box>
+
                     <form action={createGame}>
                         <Input type="hidden" {...register('isPlayers')} value={isSelectPlayer ? "1" : "0"}></Input>
                         <Input type="hidden" {...register('userId')} value={userID}></Input>
-                        <Box>
-                            <Text fontSize="2xl" as="b">日付を選択</Text>
-                        </Box>
-                        <Box marginLeft="5%">
-                            <Input
-                                autoFocus
-                                placeholder="Date"
-                                {...register('date')}
-                                type="date"
-                                width="40%"
-                            ></Input>
-                        </Box>
-                        <Box marginLeft="5%" marginTop="2%">
-                            <Button type="submit"  colorPalette="orange" variant="subtle">
-                                完了
+                        <Box className="app-create-game-submit-row">
+                            <Box className="app-form-row">
+                                <Text fontWeight="800">ゲーム日</Text>
+                                <Input
+                                    required
+                                    {...register('date')}
+                                    type="date"
+                                    w={{ base: '100%', sm: '280px' }}
+                                ></Input>
+                            </Box>
+                            <Button
+                                className="app-button-primary"
+                                type="submit"
+                                disabled={!isSelectPlayer}
+                            >
+                                ゲームを作成
                             </Button>
                         </Box>
                     </form>

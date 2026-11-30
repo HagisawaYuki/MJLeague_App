@@ -32,27 +32,28 @@ export default function Create() {
     if (!session) return <Text>ログインしていません</Text>;
 
     return(
-        <Box display="flex" justifyContent="center">
-            <Box display="flex" justifyContent="center" width="60%" bg="#EEE" padding="5%" marginTop="5%">
-                <form action={createPlayer}>    
-                    <Input type="hidden"  {...register('userId')} name="userId" value={userID}></Input>
-                    <Text fontSize="xl" as="b">追加するプレイヤーの名前を入力してください</Text>
-                    <Input
-                        width="100%"
-                        bg="white"
-                        marginTop="2%"
-                        autoFocus
-                        placeholder="名前"
-                        {...register('name')}
-                        type="text"
-                    ></Input>
-                    <Box marginTop="5%">
-                        <Button type="submit"  colorPalette="orange" variant="subtle">
-                            追加
-                        </Button>
-                    </Box>
-                </form>
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
+                <Box>
+                    <Text className="app-page-eyebrow">NEW PLAYER</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">プレイヤーを追加</Text>
+                </Box>
             </Box>
+            <form action={createPlayer} className="app-form-row">
+                <Input type="hidden" {...register('userId')} name="userId" value={userID}></Input>
+                <Text fontWeight="800">プレイヤー名</Text>
+                <Input
+                    width="100%"
+                    autoFocus
+                    required
+                    placeholder="名前を入力"
+                    {...register('name')}
+                    type="text"
+                />
+                <Box mt={2}>
+                    <Button className="app-button-primary" type="submit">追加</Button>
+                </Box>
+            </form>
         </Box>
     )
 }

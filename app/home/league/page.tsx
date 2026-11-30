@@ -48,7 +48,7 @@ type GamesTable = {
 export default function Home() {
   const router = useRouter();
   const { data: session, status } = useSession();
-//   const [sumScores, setSumScores] = useState<{name: string; sumScore: number; chip: number}[]>();
+//   const [sumScores, setSumScores] = useState<{name: string; sumScore: number; chip: number}>();
   const [dataTable, setDataTable] = useState<DataTable>();
 
     //Game情報からプレイヤーごとにテーブル形式で配列にまとめる関数
@@ -128,11 +128,13 @@ export default function Home() {
             }
             }
         }
-        const rankCount = _rankCount.map(count => Math.round(count / gameCount * 100 * 100) / 100);
+        const rankCount = gameCount === 0
+            ? [0, 0, 0, 0]
+            : _rankCount.map(count => Math.round(count / gameCount * 100 * 100) / 100);
         playerFirstSecondPer.push({name: player.name, per: rankCount[0] + rankCount[1]});
     }
     playerFirstSecondPer.sort((a, b) => b.per - a.per);
-    return playerFirstSecondPer[0];
+    return playerFirstSecondPer[0] ?? {name: '-', per: 0};
 
   }
   
@@ -144,30 +146,35 @@ export default function Home() {
         //スコア合計データを降順でソートする
         sumData.sort((a, b) => b.sumScore - a.sumScore);
         //データのパラメータ値をまとめる
-        const _first = {name: (await searchPlayerByID(sumData[0].playerID)).name, score: sumData[0].sumScore};
-        const _second = {name: (await searchPlayerByID(sumData[1].playerID)).name, score: sumData[1].sumScore};
-        const _third = {name: (await searchPlayerByID(sumData[2].playerID)).name, score: sumData[2].sumScore};
-        const _fourth = {name: (await searchPlayerByID(sumData[3].playerID)).name, score: sumData[3].sumScore};
+        const _first = sumData[0] ? {name: (await searchPlayerByID(sumData[0].playerID)).name, score: sumData[0].sumScore} : {name: '-', score: 0};
+        const _second = sumData[1] ? {name: (await searchPlayerByID(sumData[1].playerID)).name, score: sumData[1].sumScore} : {name: '-', score: 0};
+        const _third = sumData[2] ? {name: (await searchPlayerByID(sumData[2].playerID)).name, score: sumData[2].sumScore} : {name: '-', score: 0};
+        const _fourth = sumData[3] ? {name: (await searchPlayerByID(sumData[3].playerID)).name, score: sumData[3].sumScore} : {name: '-', score: 0};
 
         //pointごとにソートする
         sumData.sort((a, b) => b.point - a.point);
-        const _highestPoint = {name: (await searchPlayerByID(sumData[0].playerID)).name, point: sumData[0].point/50};
+        const _highestPoint = sumData[0]
+            ? {name: (await searchPlayerByID(sumData[0].playerID)).name, point: sumData[0].point/50}
+            : {name: '-', point: 0};
 
         //chipごとにソートする
         sumData.sort((a, b) => b.chip - a.chip);
-        const _highestChip = {name: (await searchPlayerByID(sumData[0].playerID)).name, chip: sumData[0].chip}
+        const _highestChip = sumData[0]
+            ? {name: (await searchPlayerByID(sumData[0].playerID)).name, chip: sumData[0].chip}
+            : {name: '-', chip: 0};
 
         //プレイヤーごとの最高半荘スコアをまとめる
         const playerHighestScores = [];
         for(const player of players){
-            const scores = player.scores.map(score => score);
+            if(player.scores.length === 0) continue;
+            const scores = [...player.scores];
             scores.sort((a, b) => b.score - a.score);
-            playerHighestScores.push(scores[0]);
+            playerHighestScores.push({name: player.name, score: scores[0].score});
         }
         //プレイヤーごとの最高半荘スコアをソートする
         playerHighestScores.sort((a, b) => b.score - a.score);
         //データのパラメータ値をまとめる
-        const _highestScore = {name: (await searchPlayerByID(playerHighestScores[0].playerId)).name, score: playerHighestScores[0].score};
+        const _highestScore = playerHighestScores[0] ?? {name: '-', score: 0};
 
         const _firstSecondPer = calFirstSecondPer(players, games)
         

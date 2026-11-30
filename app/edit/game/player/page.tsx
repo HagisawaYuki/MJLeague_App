@@ -58,49 +58,77 @@ export default function Home() {
         editGamePlayerInit();
     },[router, session]);
 
-    if (status === 'loading') return <Text>Loading...</Text>;
-    if (!session) return <Text>ログインしていません</Text>;
+    if (status === 'loading') return <Box className="app-state-card"><Text>プレイヤー情報を読み込んでいます...</Text></Box>;
+    if (!session) return <Box className="app-state-card" role="alert"><Text>ログインが必要です</Text></Box>;
+
+    const canSubmit = Boolean(beforePlayer && afterPlayer);
 
     return (
-        <Box>
-            <Box>
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
                 <Box>
-                    <Text>変更するプレーヤーを選択</Text>
+                    <Text className="app-page-eyebrow">EDIT PLAYER</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">プレイヤーを変更</Text>
                 </Box>
-                <Box>
-                    {gamePlayers && gamePlayers.map((player) => {
-                        return(
-                            <Button colorPalette="blue" variant="subtle" key={player.id} onClick={() => {
-                                setBeforePlayer(player);
-                            }}>
-                                <Text>{player.name}</Text>
+            </Box>
+
+            <Box display="grid" gap={5}>
+                <Box className="app-player-edit-section">
+                    <Box>
+                        <Text className="app-section-title">変更するプレイヤー</Text>
+                        <Text className="app-muted" fontSize="sm">現在のゲームに参加しているプレイヤーから選択</Text>
+                    </Box>
+                    <Box className="app-player-choice-grid">
+                        {gamePlayers?.map((player) => (
+                            <Button
+                                key={player.id}
+                                className={beforePlayer?.id === player.id ? "app-player-choice-button app-player-choice-button-active" : "app-player-choice-button"}
+                                onClick={() => setBeforePlayer(player)}
+                            >
+                                {player.name}
                             </Button>
-                        );
-                    })}
+                        ))}
+                    </Box>
                 </Box>
-                <Box>
-                    <Text>{beforePlayer?.name}</Text>
-                </Box>
-                <Box>
-                    <Text>変更後のプレーヤーを選択</Text>
-                </Box>
-                <Box>
-                    {allPlayers && allPlayers.map((player) => {
-                        return(
-                            <Button colorPalette="blue" variant="subtle" key={player.id} onClick={() => {
-                                setAfterPlayer(player);
-                            }}>
-                                <Text>{player.name}</Text>
+
+                <Box className="app-player-edit-section">
+                    <Box>
+                        <Text className="app-section-title">変更後のプレイヤー</Text>
+                        <Text className="app-muted" fontSize="sm">代わりに参加させるプレイヤーを選択</Text>
+                    </Box>
+                    <Box className="app-player-choice-grid">
+                        {allPlayers?.map((player) => (
+                            <Button
+                                key={player.id}
+                                className={afterPlayer?.id === player.id ? "app-player-choice-button app-player-choice-button-active" : "app-player-choice-button"}
+                                onClick={() => setAfterPlayer(player)}
+                            >
+                                {player.name}
                             </Button>
-                        );
-                    })}
+                        ))}
+                    </Box>
                 </Box>
-                <Box>
-                    <Text>{afterPlayer?.name}</Text>
+
+                <Box className="app-player-change-summary">
+                    <Box>
+                        <Text className="app-edit-score-label">変更前</Text>
+                        <Text className="app-player-change-name">{beforePlayer?.name ?? '未選択'}</Text>
+                    </Box>
+                    <Text className="app-player-change-arrow">→</Text>
+                    <Box>
+                        <Text className="app-edit-score-label">変更後</Text>
+                        <Text className="app-player-change-name">{afterPlayer?.name ?? '未選択'}</Text>
+                    </Box>
                 </Box>
-                <Box>
-                    <Button colorPalette="orange" variant="subtle" onClick={() => onSubmit()}>
-                        <Text>変更</Text>
+
+                <Box display="flex" justifyContent={{ base: 'stretch', sm: 'flex-end' }}>
+                    <Button
+                        className="app-button-primary"
+                        w={{ base: '100%', sm: 'auto' }}
+                        disabled={!canSubmit}
+                        onClick={onSubmit}
+                    >
+                        変更を確定
                     </Button>
                 </Box>
             </Box>

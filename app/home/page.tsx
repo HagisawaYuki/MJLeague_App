@@ -137,126 +137,131 @@ export default function Home() {
   
   
   return (
-    <Box>
-      <Box display="flex">
+    <Box className="app-page-surface">
+      <Box className="app-page-heading">
         <Box>
-          <Button onClick={checkScores}>
-            <Text>スコアチェック</Text>
-          </Button>
-          <Text>{scoreCheckMessage}</Text>
+          <Text className="app-page-eyebrow">GAME LIST</Text>
+          <Text as="h1" fontSize="2xl" fontWeight="900">ゲーム一覧</Text>
         </Box>
-        <Box>
-          <Button onClick={() => {router.push("/home/league_v2")}}>
-            <Text>リーグ成績</Text>
-          </Button>
-        </Box>
-        <Box>
-          <Button onClick={() => {if(isDelete){setIsDelete(false)}else{setIsDelete(true)}}}>
-            <Text>ゲーム削除</Text>
-          </Button>
-          <Text>{deletingGamesID}</Text>
-        </Box>
-        {isDelete && 
+      </Box>
+      <Box className="app-toolbar">
+        <Box className="app-toolbar-row">
           <Box>
-            <Button bg="red" onClick={deleteGameButton}>
-              <Text>削除</Text>
+            <Button className="app-button-primary" onClick={checkScores}>
+              <Text>スコアチェック</Text>
             </Button>
           </Box>
-        }
-        
+          <Box>
+            <Button className="app-button-secondary" onClick={() => {router.push("/home/league_v2")}}>
+              <Text>リーグ成績</Text>
+            </Button>
+          </Box>
+          <Box>
+            <Button className="app-button-secondary" onClick={() => {setIsDelete((current) => !current)}}>
+              <Text>ゲーム削除</Text>
+            </Button>
+          </Box>
+          {isDelete && (
+            <Box>
+              <Button className="app-button-danger" onClick={deleteGameButton}>
+                <Text>削除</Text>
+              </Button>
+            </Box>
+          )}
+        </Box>
       </Box>
-      <Table.Root size="sm" striped showColumnBorder>
-        <Table.Header>
-          <Table.Row>
-            <Table.ColumnHeader textAlign="center">
-            </Table.ColumnHeader>
-            {gamesTable?.map((player, idx) => (
-              <Table.ColumnHeader key={idx} textAlign="center">
-                <Button bg="white" onClick={() => {
-                  localStorage.setItem("editPlayerID", JSON.stringify(player.playerID));
-                  localStorage.setItem("editPlayerName", JSON.stringify(player.name));
-                  router.push("/home/player")
-                }}>
-                  <Text display="flex" color="black" as="b" >{player.name}<RiArrowRightLine /></Text>
-                </Button>
-                
+      {scoreCheckMessage && (
+        <Text className="app-score-status" role="status">{scoreCheckMessage}</Text>
+      )}
+      <Table.ScrollArea className="app-game-table" borderWidth="0">
+        <Table.Root size="sm" variant="outline" showColumnBorder>
+          <Table.Header>
+            <Table.Row>
+              <Table.ColumnHeader textAlign="center">
               </Table.ColumnHeader>
-            ))}
-          </Table.Row>
-        </Table.Header>
-        <Table.Body>
-          {t_gamesTable?.map((row, rowIndex) => (
-            <Table.Row key={rowIndex} onClick={() => {
-              if(!isDelete){
-                localStorage.setItem("gameID", JSON.stringify(row[0].game.id));
-                router.push("/home/game")
-              }
-              
-            }}>
-              <Table.Cell textAlign="center">
-                {isDelete && 
-                <Checkbox.Root 
-                  variant="subtle"
-                  key={rowIndex}
-                  onCheckedChange={(details) => {
-                      const isChecked = details.checked;
-                      if(isChecked){
-                          //すでにselectされていたら追加して保存
-                          if(deletingGamesID){
-                              setDeletingGamesID([...deletingGamesID, row[0].game.id])
-                          }
-                          //selecyされていなかったら新規追加して保存
-                          else{
-                              setDeletingGamesID([row[0].game.id]);
-                          }
-                      }
-                      //チェックがついていなかったら
-                      else{
-                          //selectされているか調べ、すでにselectされているものであったら、配列から削除
-                          if(deletingGamesID?.includes(row[0].game.id)){
-                              setDeletingGamesID(
-                                  deletingGamesID.filter((deletingGameID) => (deletingGameID !== row[0].game.id))
-                              )
-                          }
-                      }
+              {gamesTable?.map((player, idx) => (
+                <Table.ColumnHeader key={idx} textAlign="center">
+                  <Button className="app-game-player-button" onClick={() => {
+                    localStorage.setItem("editPlayerID", JSON.stringify(player.playerID));
+                    localStorage.setItem("editPlayerName", JSON.stringify(player.name));
+                    router.push("/home/player")
                   }}>
-                      <Checkbox.HiddenInput />
-                      <Checkbox.Control />
-                      <Checkbox.Label>
-                          
-                      </Checkbox.Label>
-                  </Checkbox.Root>
-                }
-                <Text as="b">{row[0].game.date}</Text>
-              </Table.Cell>
-              {row.map((score, colIndex) => (
-                <Table.Cell key={colIndex} textAlign="center">
-                  <Box textAlign="center">
-                    <Text color={score.score < 0 ? "red" : score.score === 0 ? "black" : "blue"}>{score.score === 0 ? "-" : score.score/50 + "pt"}</Text>
-                    <Text color={score.chip < 0 ? "red" : score.chip === 0 ? "black" : "blue"}>{score.score === 0 ? "-" : score.chip + "枚"}</Text>
-                    <Text color={score.score + score.chip*100 < 0 ? "red" : score.score + score.chip*100 === 0 ? "black" : "blue"} as="b">{score.score === 0 ? "-" : score.score + score.chip*100 + "pt"}</Text>
-                  </Box>
-                </Table.Cell>
+                    <Text display="flex" color="black" as="b" >{player.name}<RiArrowRightLine /></Text>
+                  </Button>
+                </Table.ColumnHeader>
               ))}
             </Table.Row>
-          ))}
-          <Table.Row>
-            <Table.Cell textAlign="center">
-              <Text as="b">合計値</Text>
-            </Table.Cell>
-              {sumScores && sumScores.map((score, colIndex) => (
-                <Table.Cell key={colIndex} textAlign="center">
-                  <Box textAlign="center">
-                    <Text color={score.sumScore < 0 ? "red" : score.sumScore === 0 ? "black" : "blue"}>{score.sumScore/50}pt</Text>
-                    <Text color={score.chip < 0 ? "red" : score.chip === 0 ? "black" : "blue"}>{score.chip}枚</Text>
-                    <Text color={score.sumScore + score.chip*100 < 0 ? "red" : score.sumScore + score.chip*100 === 0 ? "black" : "blue"} as="b">{score.sumScore + score.chip*100}pt</Text>
-                  </Box>
+          </Table.Header>
+          <Table.Body>
+            {t_gamesTable?.map((row, rowIndex) => (
+              <Table.Row key={rowIndex} onClick={() => {
+                if(!isDelete){
+                  localStorage.setItem("gameID", JSON.stringify(row[0].game.id));
+                  router.push("/home/game")
+                }
+              }}>
+                <Table.Cell textAlign="center">
+                  {isDelete && (
+                  <Checkbox.Root
+                    variant="subtle"
+                    key={rowIndex}
+                    onCheckedChange={(details) => {
+                        const isChecked = details.checked;
+                        if(isChecked){
+                            //すでにselectされていたら追加して保存
+                            if(deletingGamesID){
+                                setDeletingGamesID([...deletingGamesID, row[0].game.id])
+                            }
+                            //selecyされていなかったら新規追加して保存
+                            else{
+                                setDeletingGamesID([row[0].game.id]);
+                            }
+                        }
+                        //チェックがついていなかったら
+                        else{
+                            //selectされているか調べ、すでにselectされているものであったら、配列から削除
+                            if(deletingGamesID?.includes(row[0].game.id)){
+                                setDeletingGamesID(
+                                    deletingGamesID.filter((deletingGameID) => (deletingGameID !== row[0].game.id))
+                                )
+                            }
+                        }
+                    }}>
+                        <Checkbox.HiddenInput />
+                        <Checkbox.Control />
+                        <Checkbox.Label />
+                    </Checkbox.Root>
+                  )}
+                  <Text className="app-game-date" as="b">{row[0].game.date}</Text>
                 </Table.Cell>
-              ))}
-            
-          </Table.Row>
-        </Table.Body>
-      </Table.Root>
+                {row.map((score, colIndex) => (
+                  <Table.Cell key={colIndex} textAlign="center">
+                    <Box className="app-game-score-stack" textAlign="center">
+                      <Text className={score.score > 0 ? "app-value-positive" : score.score < 0 ? "app-value-negative" : "app-value-zero"}>{score.score === 0 ? "0" : `${score.score > 0 ? "+" : ""}${score.score/50}pt`}</Text>
+                      <Text className={score.chip > 0 ? "app-score-positive" : score.chip < 0 ? "app-score-negative" : "app-score-zero"}>{score.chip === 0 ? "0枚" : `${score.chip > 0 ? "+" : ""}${score.chip}枚`}</Text>
+                      <Text className={score.score + score.chip*100 > 0 ? "app-value-positive" : score.score + score.chip*100 < 0 ? "app-value-negative" : "app-value-zero"}>{score.score + score.chip*100 === 0 ? "0pt" : `${score.score + score.chip*100 > 0 ? "+" : ""}${score.score + score.chip*100}pt`}</Text>
+                    </Box>
+                  </Table.Cell>
+                ))}
+              </Table.Row>
+            ))}
+            <Table.Row>
+              <Table.Cell textAlign="center">
+                <Text as="b">合計値</Text>
+              </Table.Cell>
+                {sumScores && sumScores.map((score, colIndex) => (
+                  <Table.Cell key={colIndex} textAlign="center">
+                    <Box className="app-game-score-stack" textAlign="center">
+                      <Text className={score.sumScore > 0 ? "app-value-positive" : score.sumScore < 0 ? "app-value-negative" : "app-value-zero"}>{score.sumScore === 0 ? "0pt" : `${score.sumScore > 0 ? "+" : ""}${score.sumScore/50}pt`}</Text>
+                      <Text className={score.chip > 0 ? "app-score-positive" : score.chip < 0 ? "app-score-negative" : "app-score-zero"}>{score.chip === 0 ? "0枚" : `${score.chip > 0 ? "+" : ""}${score.chip}枚`}</Text>
+                      <Text className={score.sumScore + score.chip*100 > 0 ? "app-value-positive" : score.sumScore + score.chip*100 < 0 ? "app-value-negative" : "app-value-zero"}>{score.sumScore + score.chip*100 === 0 ? "0pt" : `${score.sumScore + score.chip*100 > 0 ? "+" : ""}${score.sumScore + score.chip*100}pt`}</Text>
+                    </Box>
+                  </Table.Cell>
+                ))}
+            </Table.Row>
+          </Table.Body>
+        </Table.Root>
+      </Table.ScrollArea>
     </Box>
   );
 }
