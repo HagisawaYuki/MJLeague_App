@@ -728,6 +728,14 @@ body {
   gap: 12px;
 }
 
+.app-hanshuang-tabs { display: grid; gap: 16px; }
+.app-hanshuang-tab-list { display: inline-grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; border: 1px solid var(--border); border-radius: 12px; background: #f8fafc; padding: 6px; }
+.app-hanshuang-tab-list [role="tab"] { min-height: 42px; border-radius: 8px; color: #64748b; font-weight: 800; }
+.app-hanshuang-tab-list [role="tab"][data-selected] { background: #fff; color: #1d4ed8; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08); }
+.app-hanshuang-section { border: 1px solid var(--border); border-radius: 14px; background: #fff; padding: 18px; }
+.app-hanshuang-section .app-score-table { margin-top: 10px; }
+.app-hanshuang-section [data-scope="number-input"] { min-width: 100px; }
+
 @media (max-width: 700px) {
   .app-header-inner { width: min(100% - 24px, 1180px); min-height: 60px; }
   .app-main { width: min(100% - 24px, 1180px); min-height: calc(100vh - 60px); padding: 20px 0 48px; }

@@ -125,162 +125,159 @@ export default function Create() {
     }, [scores, chips, setValue]);
     
     return(
-        <Box display="flex" justifyContent="center">
-            <Box width="70%" bg="#EEE" marginTop="5%" padding="5%">
+        <Box className="app-page-card app-page-card-narrow">
+            <Box className="app-page-heading">
                 <Box>
-                    <Text fontSize="3xl">半荘情報を入力</Text>
+                    <Text className="app-page-eyebrow">NEW HANSHUANG</Text>
+                    <Text as="h1" fontSize="2xl" fontWeight="900">半荘を作成</Text>
                 </Box>
-                <Tabs.Root defaultValue="score">
-                    <Tabs.List>
-                        <Tabs.Trigger value="score">
-                            精算後から
-                        </Tabs.Trigger>
-                        <Tabs.Trigger value="point">
-                            点数から
-                        </Tabs.Trigger>
+            </Box>
+
+            {!players || !game ? (
+                <Box className="app-state-card" role="status">
+                    <Text>ゲーム情報を読み込んでいます...</Text>
+                </Box>
+            ) : (
+                <Tabs.Root defaultValue="point" className="app-hanshuang-tabs">
+                    <Tabs.List className="app-hanshuang-tab-list">
+                        <Tabs.Trigger value="score">精算後スコア</Tabs.Trigger>
+                        <Tabs.Trigger value="point">素点から計算</Tabs.Trigger>
                     </Tabs.List>
+
                     <Tabs.Content value="score">
-                        {players && 
-                            <form action={createHanshuangScores}>
-                                {registerName.players.map((regname, idx) => (
-                                    <Input type="hidden" key={idx} {...register(regname)} value={players[idx].id}></Input>
-                                ))}
-                                {game && <Input type="hidden" {...register('gameID')} value={game.id}></Input>}
-                                <Table.Root size="sm">
+                        <form action={createHanshuangScores}>
+                            {registerName.players.map((regname, idx) => (
+                                <Input type="hidden" key={idx} {...register(regname)} value={players[idx].id} />
+                            ))}
+                            {game && <Input type="hidden" {...register('gameID')} value={game.id} />}
+
+                            <Box className="app-hanshuang-section">
+                                <Text className="app-section-title" mb={3}>精算後スコアとチップ</Text>
+                                <Table.ScrollArea className="app-score-table" borderWidth="0">
+                                    <Table.Root size="sm" variant="outline" showColumnBorder>
+                                        <Table.Header>
+                                            <Table.Row>
+                                                <Table.ColumnHeader textAlign="center"></Table.ColumnHeader>
+                                                {players.map((player) => (
+                                                    <Table.ColumnHeader key={player.id} textAlign="center">{player.name}</Table.ColumnHeader>
+                                                ))}
+                                            </Table.Row>
+                                        </Table.Header>
+                                        <Table.Body>
+                                            <Table.Row>
+                                                <Table.Cell textAlign="center" fontWeight="800">スコア</Table.Cell>
+                                                {registerName.scores.map((regname, idx) => (
+                                                    <Table.Cell key={idx}>
+                                                        <Input type="number" placeholder="例: 10000" {...register(regname)} required />
+                                                    </Table.Cell>
+                                                ))}
+                                            </Table.Row>
+                                            <Table.Row>
+                                                <Table.Cell textAlign="center" fontWeight="800">チップ</Table.Cell>
+                                                {registerName.chips.map((regname, idx) => (
+                                                    <Table.Cell key={idx}>
+                                                        <Input type="number" placeholder="例: 3" {...register(regname)} required />
+                                                    </Table.Cell>
+                                                ))}
+                                            </Table.Row>
+                                        </Table.Body>
+                                    </Table.Root>
+                                </Table.ScrollArea>
+                            </Box>
+
+                            <Box display="flex" justifyContent={{ base: 'stretch', sm: 'flex-end' }} mt={5}>
+                                <Button className="app-button-primary" w={{ base: '100%', sm: 'auto' }} type="submit">
+                                    半荘を登録
+                                </Button>
+                            </Box>
+                        </form>
+                    </Tabs.Content>
+
+                    <Tabs.Content value="point">
+                        <Box className="app-hanshuang-section">
+                            <Text className="app-section-title" mb={3}>素点とチップ</Text>
+                            <Table.ScrollArea className="app-score-table" borderWidth="0">
+                                <Table.Root size="sm" variant="outline" showColumnBorder>
                                     <Table.Header>
                                         <Table.Row>
-                                        <Table.ColumnHeader></Table.ColumnHeader>
-                                            {players && players.map((player) => (
-                                                <Table.ColumnHeader key={player.id}>{player.name}</Table.ColumnHeader>
+                                            <Table.ColumnHeader textAlign="center"></Table.ColumnHeader>
+                                            {players.map((player) => (
+                                                <Table.ColumnHeader key={player.id} textAlign="center">{player.name}</Table.ColumnHeader>
                                             ))}
                                         </Table.Row>
                                     </Table.Header>
                                     <Table.Body>
-                                    <Table.Row>
-                                    <Table.Cell>
-                                        <Text>スコア</Text>
-                                    </Table.Cell>
-                                    {registerName.scores.map((regname, idx) => (
-                                        <Table.Cell key={idx}>
-                                            <Input 
-                                                type="number" 
-                                                placeholder=""
-                                                bg="white"
-                                                {...register(regname)}
-                                            ></Input>
-                                        </Table.Cell>
-                                    ))}
-                                </Table.Row>
-                                <Table.Row>
-                                    <Table.Cell>
-                                        <Text>チップ</Text>
-                                    </Table.Cell>
-                                    {registerName.chips.map((regname, idx) => (
-                                        <Table.Cell key={idx}>
-                                            <Input 
-                                                type="number" 
-                                                placeholder=""
-                                                bg="white"
-                                                {...register(regname)}
-                                            ></Input>
-                                        </Table.Cell>
-                                    ))}
-                                </Table.Row>
+                                        <Table.Row>
+                                            <Table.Cell textAlign="center" fontWeight="800">素点</Table.Cell>
+                                            {scores.map((score, i) => (
+                                                <Table.Cell key={i}>
+                                                    <NumberInput.Root
+                                                        value={score}
+                                                        onValueChange={(e) => {
+                                                            setScores(scores.map((value, index) => i === index ? e.value : value));
+                                                        }}
+                                                    >
+                                                        <NumberInput.Control />
+                                                        <NumberInput.Input />
+                                                    </NumberInput.Root>
+                                                </Table.Cell>
+                                            ))}
+                                        </Table.Row>
+                                        <Table.Row>
+                                            <Table.Cell textAlign="center" fontWeight="800">チップ</Table.Cell>
+                                            {chips.map((chip, i) => (
+                                                <Table.Cell key={i}>
+                                                    <NumberInput.Root
+                                                        value={chip}
+                                                        onValueChange={(e) => {
+                                                            setChips(chips.map((value, index) => i === index ? e.value : value));
+                                                        }}
+                                                    >
+                                                        <NumberInput.Control />
+                                                        <NumberInput.Input />
+                                                    </NumberInput.Root>
+                                                </Table.Cell>
+                                            ))}
+                                        </Table.Row>
+                                        <Table.Row>
+                                            <Table.Cell textAlign="center" fontWeight="800">ポイント</Table.Cell>
+                                            {points.map((point, i) => (
+                                                <Table.Cell key={i} textAlign="center" fontWeight="900" className={point > 0 ? "app-value-positive" : point < 0 ? "app-value-negative" : "app-value-zero"}>{point}</Table.Cell>
+                                            ))}
+                                        </Table.Row>
                                     </Table.Body>
                                 </Table.Root>
-                                <Box>
-                                    <Button type="submit" colorPalette="orange" variant="subtle">
-                                        完了
-                                    </Button>
-                                </Box>
-                            </form>
-                        }
-                    </Tabs.Content>
-                    <Tabs.Content value="point">
-                        <Table.Root size="sm">
-                            <Table.Header>
-                                <Table.Row>
-                                    <Table.ColumnHeader></Table.ColumnHeader>
-                                    {players && players.map((player) => (
-                                        <Table.ColumnHeader key={player.id}>{player.name}</Table.ColumnHeader>
-                                    ))}
-                                </Table.Row>
-                            </Table.Header>
-                            <Table.Body>
-                                <Table.Row>
-                                    <Table.Cell>
-                                        <Text>スコア</Text>
-                                    </Table.Cell>
-                                    {scores.map((score, i) => (
-                                        <Table.Cell key={i}>
-                                            <NumberInput.Root
-                                                value={score}
-                                                onValueChange={(e) => {
-                                                    const newScores = scores.map((score, j) => i === j ? e.value : score);
-                                                    setScores(newScores);
-                                                }}
-                                            >
-                                            <NumberInput.Control />
-                                            <NumberInput.Input />
-                                            </NumberInput.Root>
-                                        </Table.Cell>
-                                    ))}
-                                </Table.Row>
-                                <Table.Row>
-                                    <Table.Cell>
-                                        <Text>チップ</Text>
-                                    </Table.Cell>
-                                    {chips.map((chip, i) => (
-                                        <Table.Cell key={i}>
-                                            <NumberInput.Root
-                                                value={chip}
-                                                onValueChange={(e) => {
-                                                    const newChips = chips.map((chip, j) => i === j ? e.value : chip);
-                                                    setChips(newChips);
-                                                }}
-                                            >
-                                            <NumberInput.Control />
-                                            <NumberInput.Input />
-                                            </NumberInput.Root>
-                                        </Table.Cell>
-                                    ))}
-                                </Table.Row>
-                                <Table.Row>
-                                    <Table.Cell>
-                                        <Text>ポイント</Text>
-                                    </Table.Cell>
-                                    {points.map((point, i) => (
-                                        <Table.Cell key={i}>
-                                            <Text>{point}</Text>
-                                        </Table.Cell>
-                                    ))}
-                                </Table.Row>
-                                
-                            </Table.Body>
-                        </Table.Root>
-                        {checkScores() === false && <Text color="red">点数が正しくないです</Text>}
-                        {players && 
+                            </Table.ScrollArea>
+
+                            {checkScores() ? (
+                                <Text className="app-selection-success" role="status" mt={3}>点数の合計は100000点です</Text>
+                            ) : (
+                                <Text role="alert" mt={3}>4人の素点の合計を100000点にしてください</Text>
+                            )}
+                        </Box>
+
+                        {players && (
                             <form action={createHanshuangScores}>
                                 {registerName.players.map((regname, idx) => (
-                                    <Input type="hidden" key={idx} {...register(regname)} value={players[idx].id}></Input>
+                                    <Input type="hidden" key={idx} {...register(regname)} value={players[idx].id} />
                                 ))}
                                 {registerName.scores.map((regname, idx) => (
-                                    <Input type="hidden" key={idx} {...register(regname)} value={points[idx]}></Input>
+                                    <Input type="hidden" key={idx} {...register(regname)} value={points[idx]} />
                                 ))}
                                 {registerName.chips.map((regname, idx) => (
-                                    <Input type="hidden" key={idx} {...register(regname)} value={Number(chips[idx])}></Input>
+                                    <Input type="hidden" key={idx} {...register(regname)} value={Number(chips[idx])} />
                                 ))}
-                                {game && <Input type="hidden" {...register('gameID')} value={game.id}></Input>}
-                                <Box>
-                                    <Button type="submit" colorPalette="orange" variant="subtle">
-                                        完了
+                                {game && <Input type="hidden" {...register('gameID')} value={game.id} />}
+                                <Box display="flex" justifyContent={{ base: 'stretch', sm: 'flex-end' }} mt={5}>
+                                    <Button className="app-button-primary" w={{ base: '100%', sm: 'auto' }} type="submit" disabled={!checkScores()}>
+                                        半荘を登録
                                     </Button>
                                 </Box>
                             </form>
-                        }
+                        )}
                     </Tabs.Content>
                 </Tabs.Root>
-            </Box>
+            )}
         </Box>
     )
 }
