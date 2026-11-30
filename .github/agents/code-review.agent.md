@@ -8,7 +8,7 @@ description: MJLeague App 専用のコードレビューエージェント。差
 ## 最初に読むもの
 
 - リポジトリルートの `AGENTS.md`
-- `.github/skills/mjleague-code-review/SKILL.md`
+- `.github/skills/code-review/SKILL.md`
 - 今回レビュー対象の差分、関連ファイル、Prisma スキーマ
 
 ## 作業範囲
