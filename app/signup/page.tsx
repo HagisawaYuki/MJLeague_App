@@ -12,18 +12,23 @@ export default function SignupPage() {
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const res = await fetch("/api/auth/signup", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, password }),
-    });
+    try {
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, password }),
+      });
 
-    if (res.ok) {
-      alert("登録成功！ログインしてください");
-      router.push("/login");
-    } else {
-      const data = await res.json();
-      alert(`エラー: ${data.message}`);
+      const data = await res.json().catch(() => ({ message: "サーバーからの応答を処理できませんでした" }));
+
+      if (res.status === 201) {
+        alert("登録成功！ログインしてください");
+        router.push("/login");
+      } else {
+        alert(`エラー: ${data.message ?? "登録に失敗しました"}`);
+      }
+    } catch {
+      alert("エラー: サーバーに接続できませんでした");
     }
   };
 
