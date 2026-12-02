@@ -13,6 +13,23 @@
 
 * { box-sizing: border-box; }
 
+html, body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video,
+canvas {
+  max-width: 100%;
+}
+
+.app-main,
+.app-main * {
+  min-width: 0;
+}
+
 html, body { min-height: 100%; }
 
 body {
@@ -186,6 +203,7 @@ body {
   width: 100% !important;
   overflow-x: auto;
   border-radius: 14px;
+  -webkit-overflow-scrolling: touch;
 }
 
 .app-main [data-scope="table"] table { min-width: 640px; }
@@ -737,44 +755,82 @@ body {
 .app-hanshuang-section [data-scope="number-input"] { min-width: 100px; }
 
 @media (max-width: 700px) {
-  .app-header-inner { width: min(100% - 24px, 1180px); min-height: 60px; }
-  .app-main { width: min(100% - 24px, 1180px); min-height: calc(100vh - 60px); padding: 20px 0 48px; }
+  .app-header-inner { width: calc(100% - 24px); min-height: 60px; }
+  .app-main { width: calc(100% - 24px); min-height: calc(100vh - 60px); padding: 20px 0 48px; }
   .app-brand { font-size: 16px; }
   .app-brand-mark { width: 32px; height: 32px; }
   .desktop-nav-link { display: none; }
   .header-login-link { display: none; }
   .app-main table { font-size: 12px; }
-  .app-page-card { border-radius: 14px; padding: 18px; }
-  .app-form-grid { grid-template-columns: 1fr; }
-  .app-player-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-page-heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .app-page-heading h1,
+  .app-section-title { overflow-wrap: anywhere; }
+  .app-page-card,
+  .app-page-surface,
+  .app-hanshuang-section { min-width: 0; border-radius: 14px; }
+  .app-page-card { padding: 18px; }
   .app-page-card-narrow { width: 100%; }
-  .app-edit-score-summary { grid-template-columns: 1fr; }
-  .app-player-choice-grid { grid-template-columns: 1fr; }
+  .app-form-grid,
+  .app-player-grid,
+  .app-player-choice-grid,
+  .app-create-player-grid,
+  .app-edit-score-summary,
+  .app-metric-grid,
+  .app-metric-grid-five { grid-template-columns: 1fr; }
+  .app-player-change-summary { grid-template-columns: 1fr; }
+  .app-player-change-arrow { text-align: center; transform: rotate(90deg); }
   .app-player-edit-section { padding: 14px; }
-  .app-create-player-grid { grid-template-columns: 1fr; }
   .app-create-game-section { padding: 14px; }
+  .app-create-game-section-head { align-items: flex-start; }
   .app-create-game-submit-row { align-items: stretch; flex-direction: column; }
-  .app-create-game-submit-row .chakra-button { width: 100%; }
+  .app-selection-count { flex: 0 0 auto; }
+  .app-hanshuang-tab-list { width: 100%; }
+  .app-hanshuang-section [data-scope="number-input"] { min-width: 0; width: 100%; }
+  .app-main [data-scope="table"] table { min-width: 560px; }
+  .app-game-table table { min-width: 720px; }
+  .app-game-table th:first-child,
+  .app-game-table td:first-child { width: 112px; min-width: 112px; }
+  .app-page-heading .chakra-button,
+  .app-create-game-submit-row .chakra-button,
+  .app-create-game-section form .chakra-button,
+  .app-hanshuang-section + form .chakra-button { width: 100%; }
+  .app-result-panel { flex-wrap: wrap; justify-content: flex-end; }
+}
+
+@media (max-width: 380px) {
+  .app-header-inner { width: calc(100% - 16px); }
+  .app-main { width: calc(100% - 16px); }
+  .app-brand-mark { display: none; }
+  .app-brand { font-size: 15px; }
+  .app-header-inner > div { gap: 4px; }
+  .header-primary-button,
+  .header-menu-button { padding-inline: 8px !important; }
+  .app-page-card,
+  .app-page-surface { padding: 14px; }
+  .app-metric-card { padding: 12px; }
+  .app-metric-value { font-size: 20px; }
+  .app-create-game-section,
+  .app-player-edit-section,
+  .app-hanshuang-section { padding: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
-}
-
-@media (max-width: 900px) {
-  .app-metric-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-metric-grid-five { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-
-@media (max-width: 700px) {
-  .app-player-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
+}
 
-  .app-player-heading .chakra-button { width: 100%; }
-  .app-metric-grid-five { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-metric-card { min-height: 96px; padding: 14px; }
-  .app-metric-value { font-size: 22px; }
+.app-main form,
+.app-main [data-scope="number-input"] {
+  width: 100%;
+}
+
+.app-hanshuang-section .app-score-table table {
+  table-layout: fixed;
+}
+
+.app-hanshuang-section .app-score-table th:first-child,
+.app-hanshuang-section .app-score-table td:first-child {
+  width: 72px;
 }

@@ -1,5 +1,5 @@
 "use client"
-import { Box, Button, Input, NumberInput, Table, Tabs, Text } from "@chakra-ui/react";
+import { Box, Button, Input, Table, Tabs, Text } from "@chakra-ui/react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -211,15 +211,13 @@ export default function Create() {
                                             <Table.Cell textAlign="center" fontWeight="800">素点</Table.Cell>
                                             {scores.map((score, i) => (
                                                 <Table.Cell key={i}>
-                                                    <NumberInput.Root
+                                                    <Input
+                                                        type="number"
                                                         value={score}
-                                                        onValueChange={(e) => {
-                                                            setScores(scores.map((value, index) => i === index ? e.value : value));
+                                                        onChange={(e) => {
+                                                            setScores(scores.map((value, index) => i === index ? e.target.value : value));
                                                         }}
-                                                    >
-                                                        <NumberInput.Control />
-                                                        <NumberInput.Input />
-                                                    </NumberInput.Root>
+                                                    />
                                                 </Table.Cell>
                                             ))}
                                         </Table.Row>
@@ -227,22 +225,28 @@ export default function Create() {
                                             <Table.Cell textAlign="center" fontWeight="800">チップ</Table.Cell>
                                             {chips.map((chip, i) => (
                                                 <Table.Cell key={i}>
-                                                    <NumberInput.Root
+                                                    <Input
+                                                        type="number"
                                                         value={chip}
-                                                        onValueChange={(e) => {
-                                                            setChips(chips.map((value, index) => i === index ? e.value : value));
+                                                        onChange={(e) => {
+                                                            setChips(chips.map((value, index) => i === index ? e.target.value : value));
                                                         }}
-                                                    >
-                                                        <NumberInput.Control />
-                                                        <NumberInput.Input />
-                                                    </NumberInput.Root>
+                                                    />
                                                 </Table.Cell>
                                             ))}
                                         </Table.Row>
                                         <Table.Row>
                                             <Table.Cell textAlign="center" fontWeight="800">ポイント</Table.Cell>
-                                            {points.map((point, i) => (
-                                                <Table.Cell key={i} textAlign="center" fontWeight="900" className={point > 0 ? "app-value-positive" : point < 0 ? "app-value-negative" : "app-value-zero"}>{point}</Table.Cell>
+                                            {players.map((player, i) => (
+                                                <Table.Cell key={player.id} textAlign="center">
+                                                    <Text
+                                                        className={points[i] > 0 ? "app-value-positive" : points[i] < 0 ? "app-value-negative" : "app-value-zero"}
+                                                        fontWeight="900"
+                                                        aria-label={`${player.name}のポイント`}
+                                                    >
+                                                        {points[i]}
+                                                    </Text>
+                                                </Table.Cell>
                                             ))}
                                         </Table.Row>
                                     </Table.Body>
