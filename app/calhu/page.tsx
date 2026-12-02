@@ -67,11 +67,11 @@ export default function Home() {
         <Box className="app-form-grid">
           <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
             <Text className="app-section-title" mb={3}>幺九牌（メンツ数）</Text>
-            <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={3}>{yaoMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setYaoMentu(yaoMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
+            <Box display="grid" gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>{yaoMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setYaoMentu(yaoMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
           </Box>
           <Box borderWidth="1px" borderColor="border" borderRadius="14px" p={4}>
             <Text className="app-section-title" mb={3}>中張牌（メンツ数）</Text>
-            <Box display="grid" gridTemplateColumns="repeat(2, 1fr)" gap={3}>{chunMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setChunMentu(chunMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
+            <Box display="grid" gridTemplateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)' }} gap={3}>{chunMentu.map((count, idx) => <Box key={idx} className="app-form-row"><Text>{mentuName[idx]}</Text><NumberInput.Root value={JSON.stringify(count)} onValueChange={(e) => setChunMentu(chunMentu.map((v, j) => idx === j ? Number(e.value) : v))}><NumberInput.Control /><NumberInput.Input /></NumberInput.Root></Box>)}</Box>
           </Box>
         </Box>
 
