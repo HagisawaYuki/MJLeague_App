@@ -10,6 +10,22 @@ VS Code のコマンドパレットから `Chat: Install Plugin from Source` を
 
 インストール後は Agent Customizations で `mjleague-development` が有効になっていることを確認し、新しい Copilot セッションを開始してください。
 
+## GitHubマーケットプレイスから登録
+
+このリポジトリには `.claude-plugin/marketplace.json` のカタログがあります。マーケットプレイスのソースとして次を登録し、Browse から `mjleague-development` をインストールしてください。
+
+```text
+HagisawaYuki/MJLeague_App#develop/agent-plugins
+```
+
+VS Code の `settings.json` で登録する場合:
+
+```json
+"chat.plugins.marketplaces": [
+	"HagisawaYuki/MJLeague_App#develop/agent-plugins"
+]
+```
+
 ## 含まれる内容
 
 - `create-pr` スキル
