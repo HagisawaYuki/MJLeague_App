@@ -1,6 +1,6 @@
 {
   "name": "mjleague-app-tools",
-  "description": "Agent plugins for MJLeague App",
+  "description": "Issue discovery and pull request tools for MJLeague App",
   "owner": {
     "name": "HagisawaYuki"
   },
@@ -8,8 +8,8 @@
     {
       "name": "mjleague-development",
       "source": "./.github/plugins/mjleague-development",
-      "description": "MJLeague App のプルリク作成エージェント",
-      "version": "1.1.0"
+      "description": "MJLeague App のIssue作成・プルリク作成エージェント",
+      "version": "1.2.0"
     }
   ]
 }

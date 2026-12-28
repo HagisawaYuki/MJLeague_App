@@ -1,6 +1,6 @@
 # MJLeague Development Plugin
 
-MJLeague App の差分確認、コミット、push、GitHubプルリク作成を支援するローカル Agent Pluginです。
+MJLeague App の現状調査からGitHub Issueの作成、差分確認、コミット、push、プルリク作成までを支援する Agent Pluginです。
 
 ## ローカル登録
 
@@ -28,7 +28,7 @@ VS Code の `settings.json` で登録する場合:
 
 ## 含まれる内容
 
-- `create-pr` スキル
-- `create-pr` カスタムエージェント
+- `issue-creator` スキルとカスタムエージェント
+- `create-pr` スキルとカスタムエージェント
 
-エージェントはコミット、push、PR作成前に対象ファイル、ブランチ、メッセージ、本文を確認し、ユーザー承認後に実行します。
+Issue作成エージェントはコード根拠と既存Issueの重複を確認し、候補への承認後にGitHubへ登録します。プルリク作成エージェントもコミット、push、PR作成前に内容を確認し、ユーザー承認後に実行します。

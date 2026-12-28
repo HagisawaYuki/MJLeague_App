@@ -1,12 +1,13 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "mjleague-development",
-  "description": "MJLeague App 専用のプルリク作成ワークフロー",
-  "version": "1.1.0",
+  "description": "MJLeague App 専用のIssue作成・プルリク作成ワークフロー",
+  "version": "1.2.0",
   "license": "UNLICENSED",
   "keywords": [
     "mjleague",
     "github",
+    "issue-tracking",
     "pull-request",
     "git"
   ]
